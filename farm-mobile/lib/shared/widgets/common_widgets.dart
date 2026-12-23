@@ -1,24 +1,55 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
+import 'farmz_brand.dart';
+
+Future<bool> confirmLogout(BuildContext context) async {
+  return await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(dialogContext.tr('Log out?')),
+          content: Text(dialogContext.tr('You can sign in again at any time.')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(dialogContext.tr('Cancel')),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(dialogContext.tr('Log out')),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+}
 
 class Greet extends StatelessWidget {
   const Greet({super.key, required this.name});
   final String name;
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        context.tr('Hello, {name} 👋', {'name': name}),
-        style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900),
-      ),
-      Text(
-        context.tr('It\'s a good day for farming'),
-        style: const TextStyle(color: Color(0xff6b7280)),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.tr('Hello, {name} 👋', {'name': name}),
+          style: theme.textTheme.headlineLarge,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          context.tr('It\'s a good day for farming'),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class TitleRow extends StatelessWidget {
@@ -27,7 +58,8 @@ class TitleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+    style: Theme.of(context).textTheme.titleLarge
+        ?.copyWith(color: FarmZCover.background, fontWeight: FontWeight.w700),
   );
 }
 
@@ -37,30 +69,55 @@ class Stat extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
+    this.highlighted = false,
   });
   final String label, value;
   final IconData icon;
+  final bool highlighted;
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Icon(icon, color: const Color(0xff237a45)),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
-          ),
-          Text(
-            label,
-            style: const TextStyle(color: Color(0xff6b7280), fontSize: 12),
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: highlighted ? theme.colorScheme.primaryContainer : null,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: highlighted
+                    ? theme.colorScheme.surface
+                    : theme.colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: theme.colorScheme.primary),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class Stats extends StatelessWidget {
@@ -77,10 +134,16 @@ class Stats extends StatelessWidget {
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     crossAxisCount: 2,
-    crossAxisSpacing: 12,
-    mainAxisSpacing: 12,
-    childAspectRatio: 1.5,
+    crossAxisSpacing: 10,
+    mainAxisSpacing: 10,
+    childAspectRatio: 1.38,
     children: [
+      Stat(
+        label: context.tr('Sales'),
+        value: '\$${sales.toStringAsFixed(0)}',
+        icon: Icons.trending_up_rounded,
+        highlighted: true,
+      ),
       Stat(
         label: context.tr('Active products'),
         value: '$products',
@@ -90,11 +153,6 @@ class Stats extends StatelessWidget {
         label: context.tr('Orders placed'),
         value: '$orders',
         icon: Icons.receipt_long_outlined,
-      ),
-      Stat(
-        label: context.tr('Sales'),
-        value: '\$${sales.toStringAsFixed(0)}',
-        icon: Icons.trending_up,
       ),
       Stat(
         label: context.tr('Reports'),

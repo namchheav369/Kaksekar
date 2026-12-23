@@ -4,12 +4,15 @@ import com.agrilink.security.JwtAuthenticationFilter;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.*;
 
@@ -27,7 +30,8 @@ public class SecurityConfig {
     SecurityFilterChain security(
             HttpSecurity http,
             JwtAuthenticationFilter jwt,
-            @Value("${FARMZ_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8081}")
+            @Value(
+                            "${FARMZ_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8081,http://localhost:*,http://127.0.0.1:*}")
                     List<String> allowedOrigins)
             throws Exception {
         return http.csrf(c -> c.disable())
@@ -36,7 +40,7 @@ public class SecurityConfig {
                                 c.configurationSource(
                                         r -> {
                                             CorsConfiguration x = new CorsConfiguration();
-                                            x.setAllowedOrigins(
+                                            x.setAllowedOriginPatterns(
                                                     allowedOrigins.stream()
                                                             .map(String::trim)
                                                             .filter(origin -> !origin.isEmpty())
@@ -50,6 +54,10 @@ public class SecurityConfig {
                                             return x;
                                         }))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(
+                        e ->
+                                e.authenticationEntryPoint(
+                                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(
                         a ->
                                 a.requestMatchers(
@@ -58,6 +66,23 @@ public class SecurityConfig {
                                                 "/swagger-ui/**",
                                                 "/v3/api-docs/**")
                                         .permitAll()
+                                        .requestMatchers(HttpMethod.GET, "/listings/mine")
+                                        .hasRole("FARMER")
+                                        .requestMatchers(
+                                                HttpMethod.GET,
+                                                "/listings",
+                                                "/listings/*",
+                                                "/listings/*/images")
+                                        .permitAll()
+                                        .requestMatchers(
+                                                HttpMethod.GET,
+                                                "/catalog/categories",
+                                                "/catalog/units")
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.GET, "/profiles/farmer/*")
+                                        .permitAll()
+                                        .requestMatchers("/admin/**")
+                                        .hasRole("ADMIN")
                                         .anyRequest()
                                         .authenticated())
                 .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)

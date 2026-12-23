@@ -1,4 +1,185 @@
 const khmerStrings = <String, String>{
+  'Explore Kaksekar': 'រុករក Kaksekar',
+  'Guest mode': 'របៀបភ្ញៀវ',
+  'Exploring as a guest': 'កំពុងរុករកជាភ្ញៀវ',
+  'Continue browsing': 'បន្តរុករក',
+  'Continue as guest': 'បន្តជាភ្ញៀវ',
+  'Sign in to place an order': 'ចូលគណនីដើម្បីបញ្ជាទិញ',
+  'Sign in to view your orders': 'ចូលគណនីដើម្បីមើលការបញ្ជាទិញរបស់អ្នក',
+  'Sign in to sell on Kaksekar': 'ចូលគណនីដើម្បីលក់លើ Kaksekar',
+  'Create a buyer or farmer account, or sign in to continue where you left off.':
+      'បង្កើតគណនីអ្នកទិញ ឬកសិករ ឬចូលគណនីដើម្បីបន្តកន្លែងដែលអ្នកបានឈប់។',
+  'Request produce, confirm deliveries, and track TEST payments with an account.':
+      'ស្នើទិញកសិផល បញ្ជាក់ការដឹកជញ្ជូន និងតាមដានការទូទាត់ TEST ជាមួយគណនី។',
+  'Sign in to order fresh produce or list your harvest.':
+      'ចូលគណនីដើម្បីបញ្ជាទិញកសិផលស្រស់ ឬដាក់លក់ផលដំណាំរបស់អ្នក។',
+  'Sell your harvest': 'លក់ផលដំណាំរបស់អ្នក',
+  'Create a farmer account to list produce and manage orders.':
+      'បង្កើតគណនីកសិករដើម្បីដាក់លក់កសិផល និងគ្រប់គ្រងការបញ្ជាទិញ។',
+  'Farmer accounts cannot place buyer orders.':
+      'គណនីកសិករមិនអាចដាក់ការបញ្ជាទិញរបស់អ្នកទិញបានទេ។',
+  'Switch to a farmer account to manage listings.':
+      'ប្តូរទៅគណនីកសិករដើម្បីគ្រប់គ្រងបញ្ជីផលិតផល។',
+  'Public farm profile': 'ប្រវត្តិរូបកសិដ្ឋានសាធារណៈ',
+  'Could not load farm profile.': 'មិនអាចទាញយកប្រវត្តិរូបកសិដ្ឋានបានទេ។',
+  'No active listings from this farm yet.':
+      'មិនទាន់មានផលិតផលកំពុងលក់ពីកសិដ្ឋាននេះទេ។',
+  'Listing details and public farm name may be visible to buyers.':
+      'អ្នកទិញអាចឃើញព័ត៌មានផលិតផល និងឈ្មោះកសិដ្ឋានសាធារណៈ។',
+  'TEST ONLY': 'សម្រាប់ TEST ប៉ុណ្ណោះ',
+  'Help and information': 'ជំនួយនិងព័ត៌មាន',
+  'Get help with your account or order.':
+      'រកជំនួយសម្រាប់គណនីឬការបញ្ជាទិញរបស់អ្នក។',
+  'Help and support': 'ជំនួយនិងការគាំទ្រ',
+  'Open Orders to check a request. For a delivery mismatch, check the actual quantity with the other party before confirming again.': 'បើកការបញ្ជាទិញដើម្បីពិនិត្យសំណើ។ បើបរិមាណមិនត្រូវគ្នា សូមផ្ទៀងផ្ទាត់ជាមួយភាគីម្ខាងទៀតមុនបញ្ជាក់ជាថ្មី។',
+  'Terms and conditions': 'លក្ខខណ្ឌប្រើប្រាស់',
+  'Marketplace guidelines': 'គោលការណ៍ទីផ្សារ',
+  'The farmer must accept the request. The unit price is agreed when the request is made.':
+      'កសិករត្រូវទទួលយកសំណើ។ តម្លៃឯកតាត្រូវបានព្រមព្រៀងនៅពេលស្នើសុំ។',
+  'Delivery': 'ការប្រគល់',
+  'Both sides must confirm the same delivered quantity before payment is due.':
+      'ភាគីទាំងពីរត្រូវបញ្ជាក់បរិមាណប្រគល់ដូចគ្នាមុនទូទាត់ប្រាក់។',
+  'TEST payments': 'ការទូទាត់ TEST',
+  'TEST payments are simulated. No real money is transferred.':
+      'ការទូទាត់ TEST ជាការសាកល្បង។ គ្មានការផ្ទេរប្រាក់ពិតទេ។',
+  'Privacy policy': 'គោលការណ៍ឯកជនភាព',
+  'Account and order data': 'ទិន្នន័យគណនីនិងការបញ្ជាទិញ',
+  'Account details': 'ព័ត៌មានគណនី',
+  'Use contact information only to arrange orders. Do not include passwords in issue reports.': 'ប្រើព័ត៌មានទំនាក់ទំនងសម្រាប់រៀបចំការបញ្ជាទិញប៉ុណ្ណោះ។ កុំបញ្ចូលពាក្យសម្ងាត់ក្នុងរបាយការណ៍បញ្ហា។',
+  'Listing details and the seller email may be visible to buyers.':
+      'អ្នកទិញអាចឃើញព័ត៌មានផលិតផលនិងអ៊ីមែលអ្នកលក់។',
+  'DEMO uses sample data. LIVE uses your connected account.':
+      'DEMO ប្រើទិន្នន័យគំរូ។ LIVE ប្រើគណនីរបស់អ្នក។',
+
+  'Enter a TEST reference.': 'បញ្ចូលលេខយោង TEST។',
+  'Enter a valid amount.': 'បញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ។',
+  'Submit this TEST payment report?': 'ផ្ញើរបាយការណ៍ទូទាត់ TEST នេះ?',
+  'Your report does not complete the order.':
+      'របាយការណ៍របស់អ្នកមិនបញ្ចប់ការបញ្ជាទិញទេ។',
+  'Confirm report': 'បញ្ជាក់របាយការណ៍',
+  'Edit report': 'កែរបាយការណ៍',
+  'TEST transaction receipt': 'បង្កាន់ដៃប្រតិបត្តិការ TEST',
+  'TEST only. This is not proof of a real payment.':
+      'សម្រាប់ TEST ប៉ុណ្ណោះ។ នេះមិនមែនជាភស្តុតាងទូទាត់ប្រាក់ពិតទេ។',
+  'Confirmed quantity': 'បរិមាណដែលបានបញ្ជាក់',
+
+  'Choose order quantity': 'ជ្រើសរើសបរិមាណបញ្ជាទិញ',
+  'Reduce': 'បន្ថយ',
+  'Add': 'បន្ថែម',
+  'Review your request': 'ពិនិត្យសំណើរបស់អ្នក',
+  'Preview listing': 'មើលការលក់ជាមុន',
+  'Check the details before you send to the farmer.':
+      'ពិនិត្យព័ត៌មានមុននឹងផ្ញើទៅកសិករ។',
+  'This is what buyers will see.': 'នេះជាអ្វីដែលអ្នកទិញនឹងឃើញ។',
+  'Estimate': 'តម្លៃប៉ាន់ស្មាន',
+  'No payment now': 'មិនទាន់ត្រូវបង់ប្រាក់ទេ',
+  'The final amount is based on the delivered quantity confirmed by both sides.':
+      'ចំនួនទឹកប្រាក់ចុងក្រោយគិតតាមបរិមាណប្រគល់ដែលភាគីទាំងពីរបានបញ្ជាក់។',
+  'Unit price': 'តម្លៃឯកតា',
+  'Available stock': 'ស្តុកដែលមាន',
+  'Submit request': 'ផ្ញើសំណើ',
+  'About this harvest': 'អំពីកសិផលនេះ',
+  'Cancelled': 'បានលុបចោល',
+  'Cancel request': 'លុបចោលសំណើ',
+  'Go back': 'ត្រឡប់ក្រោយ',
+  'Cancel this order request?': 'លុបចោលសំណើបញ្ជាទិញនេះ?',
+  'Decline this request?': 'បដិសេធសំណើនេះ?',
+  'Close this listing?': 'បិទការលក់នេះ?',
+  'Add produce': 'បន្ថែមកសិផល',
+  'Closed': 'បានបិទ',
+  'Active': 'កំពុងលក់',
+  'Out of stock': 'អស់ពីស្តុក',
+
+  'Not enough stock': 'ស្តុកមិនគ្រប់គ្រាន់',
+  'Simulate TEST verification': 'សាកល្បងផ្ទៀងផ្ទាត់ការទូទាត់',
+  'Enter a unique TEST payment reference.':
+      'បញ្ចូលលេខយោងការទូទាត់សាកល្បងដែលមិនស្ទួន។',
+  'Farmer dashboard': 'ផ្ទាំងគ្រប់គ្រងកសិករ',
+  'Search fresh produce': 'ស្វែងរកកសិផលស្រស់',
+  'Tomatoes, greens, mangoes…': 'ប៉េងប៉ោះ បន្លែ ស្វាយ…',
+  'Shop by category': 'ទិញតាមប្រភេទ',
+  'View all': 'មើលទាំងអស់',
+  'All produce': 'កសិផលទាំងអស់',
+  'Sort': 'តម្រៀប',
+  'A fresh start for your farm.': 'ការចាប់ផ្តើមថ្មីសម្រាប់កសិដ្ឋានរបស់អ្នក។',
+  'View today’s orders': 'មើលការបញ្ជាទិញថ្ងៃនេះ',
+  'Total TEST sales': 'ការលក់សាកល្បងសរុប',
+  'Pending requests: {count}': 'សំណើរង់ចាំ៖ {count}',
+  'Manage listings': 'គ្រប់គ្រងការដាក់លក់',
+  'View sales': 'មើលការលក់',
+  'Sample TEST sales trend': 'គំរូនិន្នាការលក់សាកល្បង',
+  'Past harvests': 'ផលដំណាំមុនៗ',
+  'Welcome, {name}': 'សូមស្វាគមន៍ {name}',
+  'Cambodia': 'កម្ពុជា',
+  'Grown close to home': 'ដាំដុះនៅជិតផ្ទះ',
+  'Welcome to Kaksekar': 'សូមស្វាគមន៍មកកាន់ Kaksekar',
+  'Buy fresh produce or sell directly to local customers.':
+      'ទិញកសិផលស្រស់ ឬលក់ដោយផ្ទាល់ជូនអតិថិជនក្នុងស្រុក។',
+  'Discover seasonal produce, grown close to home.':
+      'ស្វែងរកកសិផលតាមរដូវដែលដាំដុះនៅជិតអ្នក។',
+  'Meet your local growers': 'ជួបកសិករក្នុងស្រុក',
+  'Buy directly from farmers who grow your food.':
+      'ទិញដោយផ្ទាល់ពីកសិករដែលដាំដុះអាហាររបស់អ្នក។',
+  'Know what you’ll pay': 'ដឹងពីចំនួនទឹកប្រាក់ដែលត្រូវបង់',
+  'Both sides confirm the delivery quantity before payment is due.':
+      'ភាគីទាំងពីរបញ្ជាក់បរិមាណដឹកជញ្ជូនមុនពេលទូទាត់។',
+  'Get started': 'ចាប់ផ្តើម',
+  'I already have an account': 'ខ្ញុំមានគណនីរួចហើយ',
+  'Next': 'បន្ទាប់',
+  'Skip': 'រំលង',
+  'Page {current} of 3': 'ទំព័រ {current} ក្នុងចំណោម ៣',
+  'Choose your language': 'ជ្រើសរើសភាសារបស់អ្នក',
+  'You can change this anytime in Settings.':
+      'អ្នកអាចប្តូរភាសាបានគ្រប់ពេលក្នុងការកំណត់។',
+  'Choose a demo account': 'ជ្រើសរើសគណនីសាកល្បង',
+  'Explore Kaksekar with sample data.': 'សាកល្បង Kaksekar ជាមួយទិន្នន័យគំរូ។',
+  'Check your sign-in details': 'ពិនិត្យព័ត៌មានចូលគណនីរបស់អ្នក',
+  'Start with your details, then choose a role.':
+      'បញ្ចូលព័ត៌មានរបស់អ្នក រួចជ្រើសរើសប្រភេទគណនី។',
+  'How will you use Kaksekar?': 'តើអ្នកនឹងប្រើ Kaksekar ដូចម្តេច?',
+  'Choose the account type that fits you.': 'ជ្រើសរើសប្រភេទគណនីដែលសមនឹងអ្នក។',
+  'I’m a buyer': 'ខ្ញុំជាអ្នកទិញ',
+  'I’m a farmer': 'ខ្ញុំជាកសិករ',
+  'Find fresh produce for home or business.':
+      'ស្វែងរកកសិផលស្រស់សម្រាប់គ្រួសារ ឬអាជីវកម្ម។',
+  'List your harvest and manage orders.':
+      'ដាក់លក់ផលដំណាំ និងគ្រប់គ្រងការបញ្ជាទិញ។',
+  'Farmer registration': 'ចុះឈ្មោះកសិករ',
+  'Buyer registration': 'ចុះឈ្មោះអ្នកទិញ',
+  'Tell buyers who they’re ordering from.':
+      'ប្រាប់អ្នកទិញអំពីកសិដ្ឋានរបស់អ្នក។',
+  'Set up your shopping account.': 'រៀបចំគណនីទិញទំនិញរបស់អ្នក។',
+  'Province': 'ខេត្ត',
+  'Set up farm profile': 'រៀបចំប្រវត្តិរូបកសិដ្ឋាន',
+  'Set up buyer profile': 'រៀបចំប្រវត្តិរូបអ្នកទិញ',
+  'Set up your farm': 'រៀបចំកសិដ្ឋានរបស់អ្នក',
+  'Set up your profile': 'រៀបចំប្រវត្តិរូបរបស់អ្នក',
+  'This information appears on your public farm profile.':
+      'ព័ត៌មាននេះបង្ហាញលើប្រវត្តិរូបសាធារណៈរបស់កសិដ្ឋាន។',
+  'Choose how your name appears in Kaksekar.':
+      'ជ្រើសរើសឈ្មោះដែលបង្ហាញក្នុង Kaksekar។',
+  'Display name': 'ឈ្មោះបង្ហាញ',
+  'Save and open dashboard': 'រក្សាទុក និងបើកផ្ទាំងគ្រប់គ្រង',
+  'Save and browse produce': 'រក្សាទុក និងមើលកសិផល',
+  'Enter your farm name.': 'បញ្ចូលឈ្មោះកសិដ្ឋានរបស់អ្នក។',
+  'Enter your display name.': 'បញ្ចូលឈ្មោះបង្ហាញរបស់អ្នក។',
+  'Unable to continue': 'មិនអាចបន្តបាន',
+  'At least 8 characters': 'យ៉ាងតិច ៨ តួអក្សរ',
+  'Create password': 'បង្កើតពាក្យសម្ងាត់',
+  'Enter your password': 'បញ្ចូលពាក្យសម្ងាត់',
+  'Session expired': 'សម័យចូលគណនីបានផុតកំណត់',
+  'Sign in again to continue. Your orders and account details are safe.':
+      'សូមចូលគណនីម្តងទៀត។ ការបញ្ជាទិញ និងព័ត៌មានគណនីរបស់អ្នកនៅតែមានសុវត្ថិភាព។',
+  'Your session has ended': 'សម័យចូលគណនីរបស់អ្នកបានបញ្ចប់',
+  'Sign in to access your Kaksekar account.':
+      'ចូលដើម្បីប្រើគណនី Kaksekar របស់អ្នក។',
+  'Sign in again': 'ចូលគណនីម្តងទៀត',
+  'Use at least 8 characters for your new password.':
+      'ប្រើយ៉ាងតិច ៨ តួអក្សរសម្រាប់ពាក្យសម្ងាត់ថ្មី។',
+  'Confirm new password': 'បញ្ជាក់ពាក្យសម្ងាត់ថ្មី',
+  'Update password': 'ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់',
+  'Continue': 'បន្ត',
+  'Farm location': 'ទីតាំងកសិដ្ឋាន',
   'My profile': 'គណនីរបស់ខ្ញុំ',
   'Farm activity': 'សកម្មភាពកសិដ្ឋាន',
   'Purchase activity': 'សកម្មភាពទិញ',
@@ -50,8 +231,8 @@ const khmerStrings = <String, String>{
   'Farm details': 'ព័ត៌មានកសិដ្ឋាន',
   'Buyer details': 'ព័ត៌មានអ្នកទិញ',
   'My listings': 'ផលិតផលរបស់ខ្ញុំ',
-  'Manage the produce you sell on FarmZ.':
-      'គ្រប់គ្រងផលិតផលដែលអ្នកដាក់លក់នៅលើ FarmZ។',
+  'Manage the produce you sell on Kaksekar.':
+      'គ្រប់គ្រងផលិតផលដែលអ្នកដាក់លក់នៅលើ Kaksekar។',
   'No listings yet': 'មិនទាន់មានផលិតផលដាក់លក់ទេ',
   'Add your first product so buyers can find it.':
       'បន្ថែមផលិតផលដំបូងរបស់អ្នក ដើម្បីឱ្យអ្នកទិញអាចរកឃើញ។',
@@ -86,7 +267,7 @@ const khmerStrings = <String, String>{
   'Delivery confirmed by both parties': 'ភាគីទាំងពីរបានបញ្ជាក់ការដឹកជញ្ជូន',
   'TEST payment verified': 'បានផ្ទៀងផ្ទាត់ការទូទាត់សាកល្បង (TEST)',
   'Load more': 'បង្ហាញបន្ថែម',
-  'About FarmZ': 'អំពី FarmZ',
+  'About Kaksekar': 'អំពី Kaksekar',
   'Accept': 'ទទួល',
   'Accepted': 'បានទទួល',
   'Account type': 'ប្រភេទគណនី',
@@ -137,11 +318,61 @@ const khmerStrings = <String, String>{
   'Enter a name': 'សូមបញ្ចូលឈ្មោះ',
   'Enter your email and password.': 'សូមបញ្ចូលអ៊ីមែល និងពាក្យសម្ងាត់។',
   'Farm name': 'ឈ្មោះកសិដ្ឋាន',
-  'FarmZ LIVE requires MOBILE_API_BASE_URL.':
-      'FarmZ LIVE ត្រូវការកំណត់ MOBILE_API_BASE_URL។',
+  'Kaksekar LIVE requires MOBILE_API_BASE_URL.':
+      'Kaksekar LIVE ត្រូវការកំណត់ MOBILE_API_BASE_URL។',
   'Farmer': 'កសិករ',
   'From Farm to Market.': 'ពីកសិដ្ឋានទៅទីផ្សារ។',
   'History': 'ប្រវត្តិ',
+  'View harvest photo': 'មើលរូបថតផលដំណាំ',
+  'Request order': 'ស្នើសុំបញ្ជាទិញ',
+  'KHQR TEST payment': 'ការទូទាត់សាកល្បង KHQR',
+  'TEST ONLY · NON-PAYABLE': 'សម្រាប់សាកល្បងប៉ុណ្ណោះ · មិនអាចទូទាត់បាន',
+  'SIMULATED QR · DO NOT SCAN': 'QR សាកល្បង · កុំស្កេន',
+  'Final payable amount': 'ចំនួនទឹកប្រាក់ត្រូវទូទាត់ចុងក្រោយ',
+  'Report the simulated transaction using the test reference.':
+      'រាយការណ៍ប្រតិបត្តិការសាកល្បងដោយប្រើលេខយោងសាកល្បង។',
+  'Filters': 'តម្រង',
+  'Filter produce': 'តម្រងកសិផល',
+  'Narrow results to what you need.': 'បង្រួមលទ្ធផលតាមតម្រូវការរបស់អ្នក។',
+  'Try a broader search or clear your filters.':
+      'សាកល្បងស្វែងរកឱ្យទូលំទូលាយ ឬលុបតម្រង។',
+  'Price, quantity and sort order': 'តម្លៃ បរិមាណ និងលំដាប់',
+  'Minimum price': 'តម្លៃអប្បបរមា',
+  'Maximum price': 'តម្លៃអតិបរមា',
+  'Minimum available quantity': 'បរិមាណអប្បបរមាដែលមាន',
+  'Sort by': 'តម្រៀបតាម',
+  'Most recent': 'ថ្មីបំផុត',
+  'Oldest first': 'ចាស់បំផុតមុន',
+  'Highest price first': 'តម្លៃខ្ពស់បំផុតមុន',
+  'Apply filters': 'អនុវត្តតម្រង',
+  'Reset filters': 'កំណត់តម្រងឡើងវិញ',
+  'Enter a valid non-negative number.': 'បញ្ចូលលេខសូន្យ ឬធំជាងសូន្យ។',
+  'Maximum price must be at least the minimum price.':
+      'តម្លៃអតិបរមាត្រូវធំជាង ឬស្មើតម្លៃអប្បបរមា។',
+  'Explore': 'ស្វែងរក',
+  'Explore produce': 'ស្វែងរកកសិផល',
+  'Fresh from local farms': 'កសិផលស្រស់ពីកសិដ្ឋានក្នុងស្រុក',
+  'Fresh from local farms.': 'កសិផលស្រស់ពីកសិដ្ឋានក្នុងស្រុក',
+  'Find fresh produce near you.': 'ស្វែងរកកសិផលស្រស់នៅជិតអ្នក។',
+  'Shop seasonal Cambodian produce.': 'ទិញកសិផលខ្មែរតាមរដូវ។',
+  'Fresh produce': 'កសិផលស្រស់',
+  'Fresh picks': 'កសិផលស្រស់ដែលបានជ្រើសរើស',
+  'Field to table': 'ពីចម្ការដល់តុអាហារ',
+  'Shop this week’s harvest': 'ទិញផលដំណាំសប្តាហ៍នេះ',
+  'Local farm': 'កសិដ្ឋានក្នុងស្រុក',
+  'Local market': 'ទីផ្សារក្នុងស្រុក',
+  'Farmer workspace': 'កន្លែងធ្វើការរបស់កសិករ',
+  'Welcome back': 'សូមស្វាគមន៍មកវិញ',
+  'My produce': 'កសិផលរបស់ខ្ញុំ',
+  'Follow requests, deliveries and payments.':
+      'តាមដានសំណើ ការដឹកជញ្ជូន និងការទូទាត់។',
+  'Respond to buyer requests and track deliveries.':
+      'ឆ្លើយតបសំណើអ្នកទិញ និងតាមដានការដឹកជញ្ជូន។',
+  'Sales overview': 'ទិដ្ឋភាពទូទៅនៃការលក់',
+  'Sales and payments by currency.': 'ការលក់ និងការទូទាត់តាមរូបិយប័ណ្ណ។',
+  'Your farm at a glance.': 'ទិដ្ឋភាពទូទៅនៃកសិដ្ឋានរបស់អ្នក។',
+  'Farmer account': 'គណនីកសិករ',
+  'Buyer account': 'គណនីអ្នកទិញ',
   'Home': 'ទំព័រដើម',
   'Incoming orders • LIVE': 'ការបញ្ជាទិញចូល • LIVE',
   'Invalid quantity': 'បរិមាណមិនត្រឹមត្រូវ',
@@ -275,6 +506,7 @@ const statusCodes = {
 const khmerDemoUnits = {'kg': 'គីឡូក្រាម', 'bag': 'បាវ'};
 
 const englishDemoText = {
+  'ស្វាយទុំ': 'Golden mangoes',
   'បន្លែសរីរាង្គ': 'Organic vegetables',
   'ប៉េងប៉ោះស្រស់': 'Fresh tomatoes',
   'អង្ករផ្កាម្លិះ': 'Jasmine rice',

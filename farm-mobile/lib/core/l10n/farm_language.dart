@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'khmer_strings.dart';
 
@@ -110,63 +111,156 @@ class FarmLanguageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final locale = FarmLanguage.of(context).selected;
     return Tooltip(
       message: context.tr('Language'),
       child: FilledButton.tonalIcon(
-        onPressed: () => _chooseLanguage(context),
-        icon: const Icon(CupertinoIcons.globe, size: 18),
-        label: Text(locale.code.toUpperCase()),
+        onPressed: () => chooseLanguage(context),
+        icon: Icon(
+          CupertinoIcons.globe,
+          size: 16,
+          color: theme.colorScheme.primary,
+        ),
+        label: Text(
+          locale.code.toUpperCase(),
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onPrimaryContainer,
+          ),
+        ),
         style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(44, 40),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          backgroundColor: theme.colorScheme.primaryContainer,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          visualDensity: VisualDensity.standard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
         ),
       ),
     );
   }
 
-  static Future<void> _chooseLanguage(BuildContext context) async {
+  static Future<bool> chooseLanguage(BuildContext context) async {
     final language = FarmLanguage.of(context);
     final selected = await showModalBottomSheet<FarmLocale>(
       context: context,
-      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       useSafeArea: true,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 480),
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  sheetContext.tr('Language'),
-                  style: Theme.of(sheetContext).textTheme.titleLarge,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Spacer(),
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: IconButton(
+                          tooltip: MaterialLocalizations.of(sheetContext)
+                              .closeButtonTooltip,
+                          onPressed: () => Navigator.pop(sheetContext),
+                          icon: SvgPicture.asset('assets/figma/close.svg'),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              for (final locale in FarmLocale.values)
-                ListTile(
-                  title: Text(locale.label),
-                  selected: language.selected == locale,
-                  trailing: language.selected == locale
-                      ? const Icon(Icons.check_rounded)
-                      : null,
-                  onTap: () => Navigator.pop(sheetContext, locale),
+                Text(
+                  sheetContext.tr('Choose your language'),
+                  style: theme.textTheme.headlineSmall,
                 ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  sheetContext.tr('You can change this anytime in Settings.'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                for (final locale in [FarmLocale.english, FarmLocale.khmer])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Card(
+                      color: language.selected == locale
+                          ? theme.colorScheme.primaryContainer
+                          : theme.colorScheme.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(
+                          color: language.selected == locale
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.outlineVariant,
+                          width: language.selected == locale ? 1.5 : 1,
+                        ),
+                      ),
+                      child: ListTile(
+                        minTileHeight: 60,
+                        leading: Container(
+                          width: 38,
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: language.selected == locale
+                                ? theme.colorScheme.surface
+                                : theme.colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            locale.code.toUpperCase(),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          locale.label,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        subtitle: Text(
+                          locale == FarmLocale.english
+                              ? 'Continue in English'
+                              : 'បន្តជាភាសាខ្មែរ',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        selected: language.selected == locale,
+                        trailing: language.selected == locale
+                            ? Icon(
+                                Icons.check_circle_rounded,
+                                color: theme.colorScheme.primary,
+                              )
+                            : SvgPicture.asset('assets/figma/chevron.svg'),
+                        onTap: () => Navigator.pop(sheetContext, locale),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
     if (context.mounted && selected != null && selected != language.selected) {
       language.controller.select(selected);
     }
+    return selected != null;
   }
 }
 
@@ -174,11 +268,34 @@ class FarmLanguageTile extends StatelessWidget {
   const FarmLanguageTile({super.key});
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    leading: const Icon(CupertinoIcons.globe),
-    title: Text(context.tr('Language')),
-    subtitle: Text(FarmLanguage.of(context).selected.label),
-    trailing: const Icon(CupertinoIcons.chevron_forward, size: 16),
-    onTap: () => FarmLanguageButton._chooseLanguage(context),
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      minTileHeight: 54,
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primaryContainer,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(
+          CupertinoIcons.globe,
+          size: 19,
+          color: theme.colorScheme.primary,
+        ),
+      ),
+      title: Text(context.tr('Language')),
+      subtitle: Text(
+        FarmLanguage.of(context).selected.label,
+        style: theme.textTheme.bodySmall,
+      ),
+      trailing: Icon(
+        CupertinoIcons.chevron_forward,
+        size: 16,
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+      onTap: () => FarmLanguageButton.chooseLanguage(context),
+    );
+  }
 }

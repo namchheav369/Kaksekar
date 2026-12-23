@@ -3,6 +3,7 @@ package com.agrilink.admin.api;
 import com.agrilink.admin.service.AdminUserService;
 import com.agrilink.auth.api.UserResponse;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,6 +11,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/admin/users")
+@PreAuthorize("hasRole('ADMIN')")
 public class AdminUserController {
     private final AdminUserService service;
 

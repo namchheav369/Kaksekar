@@ -12,12 +12,27 @@
 - [x] Supabase session-pooler profile and TCP reachability check
 - [x] Verified TLS, authenticated to Supabase PostgreSQL, applied Flyway V1–V9 to `farmz`, and started Spring Boot with Hibernate validation
 - [x] Reorganized Spring Boot feature packages and verified a clean build, both H2 tests, and OpenAPI routes after restarting against Supabase
-- [ ] Windows Maven Wrapper JAR launcher
+- [x] Windows Maven Wrapper JAR launcher
 - [ ] PostgreSQL connectivity, Flyway migrations and real LIVE browser workflows
 - [ ] Native Android/iOS builds
 - [ ] Full Khmer and English translation of every feature screen
 - [ ] LIVE uploaded product image delivery
 - [ ] Administrative settings backed by an API
+
+## Maven Wrapper verification (2026-12-11)
+
+- [x] PowerShell and Git Bash launchers reported Maven 3.9.11 with Java 21.
+- [x] `mvnw.cmd verify` passed all three Spring/H2 integration tests.
+- [x] `mvnw.cmd spring-boot:run` started Tomcat using the H2 test profile with Flyway disabled.
+- [x] Flutter analysis and all 13 tests passed. Admin lint and production build passed.
+- [x] Reproduced the local startup failure with Flyway disabled and traced it to a missing `JWT_SECRET`. Documented the PowerShell prompts for both required secrets.
+- [ ] Verify Supabase startup with `JWT_SECRET` and `POSTGRES_PASSWORD` supplied to the launch session.
+- [x] Live login CORS rejected the Flutter debug origin on port 60732 and accepted port 8081. Flutter served on port 8081 and the API returned HTTP 401 for intentionally invalid credentials.
+
+## Mobile logout confirmation (2026-12-11)
+
+- [x] The LIVE toolbar and Profile use the same localized logout alert. The profile widget test covers cancel and confirmation.
+- [x] Flutter analysis and all 13 tests passed. Maven verify passed all three Spring/H2 integration tests. Admin lint and production build passed.
 
 ## Flutter localization verification - 2026-12-10
 
@@ -103,7 +118,7 @@
 ## Backend configuration & CORS cleanup — 2026-12-10
 
 - [x] Removed embedded fallback database password from local `application.properties` (`POSTGRES_PASSWORD` must come from the environment).
-- [x] Removed base `sslrootcert` empty-string override from `application.yml`, added `../src/main/resources/config/application.properties` import fallback, capped `supabase` HikariCP pool size (`maximum-pool-size=5`, `minimum-idle=1`), made `flyway.schemas=farmz` explicit, and trimmed `FARMZ_ALLOWED_ORIGINS` entries in `SecurityConfig`.
+- [x] Removed base `sslrootcert` empty-string override from `application.yml`, added `../src/main/resources/application.properties` import fallback, capped `supabase` HikariCP pool size (`maximum-pool-size=5`, `minimum-idle=1`), made `flyway.schemas=farmz` explicit, and trimmed `FARMZ_ALLOWED_ORIGINS` entries in `SecurityConfig`.
 - [x] `mvn -o test` (with `-javaagent` for ByteBuddy in the sandbox) passed 2/2 tests in `FarmBackendApplicationTests` under H2 `test` profile.
 - [x] Verified `supabase` and `dev` profile startup config resolution (`JWT_SECRET` and `POSTGRES_PASSWORD` via environment) up to PostgreSQL connection (network/local Postgres not reachable in sandbox).
 
@@ -181,3 +196,85 @@
 - [x] Flutter formatting, analysis, thirteen tests and JavaScript web build passed. The Wasm dry run flagged the existing secure-storage dependency.
 - [x] Profile widget tests used mocked LIVE endpoint responses at 320 dp in Khmer and 430 dp in English. They covered role-specific counts, farmer listing navigation, completed purchase history, password changes, issue reporting and logout confirmation.
 - [x] Admin lint and build passed. All three Spring/H2 integration tests passed.
+
+## Flutter visual foundations (2026-12-11)
+
+- [x] Updated the shared Flutter theme from the Figma Visual Foundations frame.
+- [x] Flutter analysis and all 13 tests passed. Admin lint and build passed. Maven passed all three Spring/H2 integration tests.
+
+## Mobile Figma screen update (2026-12-11)
+
+- [x] Mobile passed Flutter analysis and all 13 widget tests. The JavaScript DEMO web build passed and the Wasm dry run flagged the existing secure-storage dependency.
+- [x] Viewed the Khmer DEMO buyer home at the 390 × 844 handoff viewport in the local web preview.
+- [x] Admin passed npm lint and production build.
+- [x] Backend passed Maven verify with all three Spring/H2 integration tests.
+- [ ] Compare the remaining screens and prototype states at device size. See [design decisions](decisions.md#mobile-figma-screen-update-2026-12-11) for open items.
+
+## Mobile splash, onboarding, and account forms (2026-12-11)
+
+- [x] Flutter analysis and all 14 widget tests passed. Coverage includes onboarding completion across relaunches, Khmer and English switching, registration with a role, farmer profile saving, and password change.
+- [x] Inspected the splash, welcome, language picker, three slides, create-account, and sign-in screens in the browser at 390 × 844.
+- [x] Admin lint and production build passed.
+- [x] Backend Maven verify passed all three Spring/H2 integration tests.
+- [x] The Flutter JavaScript web build passed. The Wasm dry run flagged the existing secure-storage dependency.
+
+## Buyer and farmer workspace refinement (2026-12-11)
+
+- [x] Flutter analysis and all 14 widget tests passed, including buyer category filtering, order quantity validation, and switching between buyer and farmer workspaces.
+- [x] Visually checked buyer Home and the farmer dashboard in the DEMO web preview at 390 × 844.
+- [x] The JavaScript DEMO web build passed. The Wasm dry run flagged the existing secure-storage dependency.
+- [x] Admin lint and production build passed.
+- [x] Backend Maven verify passed all three Spring/H2 integration tests.
+
+## Order flow bug fixes (2026-12-11)
+
+- [x] Flutter analysis and all 16 tests passed, including regressions for oversubscription, mismatched delivery quantities, stock release, and duplicate TEST payment references.
+- [x] Admin lint and production build passed.
+- [x] Backend Maven verify passed all three Spring/H2 integration tests.
+## Mobile on Windows (2026-12-23)
+
+- [x] `flutter run -d chrome --no-pub --no-resident` connected and exited successfully.
+- [x] `flutter test --no-pub` passed all 16 tests.
+- [ ] `flutter analyze --no-pub` reported 34 issues including Flutter deprecations.
+
+## Backend inventory audit (2026-12-23)
+
+- [x] Maven wrapper verify built the JAR and passed all three Spring/H2 tests, including movement assertions for cancellation and partial delivery.
+- [ ] PostgreSQL V11 migration remains unverified. The H2 test profile disables Flyway.
+
+## Windows Supabase startup (2026-12-23)
+
+- [x] Reproduced startup failure from missing JWT_SECRET. Checked launcher environment and simulated prompt paths with temporary values and verified cleanup.
+- [ ] Live Supabase startup and Flyway remain unverified. Saved secrets were unreadable in this session.
+
+## Backend resource layout (2026-12-23)
+
+- [x] Maven verify passed all three Spring/H2 tests. Checked the JAR for the root YAML and banner and confirmed both properties files were excluded.
+
+## Kaksekar mobile verification 2026-12-23
+
+- [x] dart format lib test completed. flutter test passed 21 tests, including mocked LIVE requests and DEMO delivery and TEST payment transitions.
+- [x] flutter build web produced build/web. The WebAssembly dry run flagged legacy imports. A separate flutter build web --no-wasm-dry-run exited 0.
+- [ ] flutter analyze exited nonzero with 38 SDK deprecation notices for Flutter UI imports and localization. No warnings or errors.
+- [ ] Android SDK missing in flutter doctor. No Android build, physical device, PostgreSQL, LIVE server, backend or admin checks in this mobile pass.
+- [ ] Frame and interaction inventory verified at 123 and 476. Visual comparison limited to two English fixtures. See docs/FIGMA_UI_IMPLEMENTATION.md for partial features.
+
+## Mobile UI/UX polish pass (2026-12-23)
+
+- [x] Refined shared theme, typography, tactile ink feedback, semantic status badges with dots/text, empty-state cards, and notice cards across DEMO and LIVE mobile screens.
+- [x] Upgraded navigation tab bar, onboarding step indicators, entry form fields, role options, marketplace product cards, filter chips, quantity stepper presets, product detail & review layouts, order cards & progress timeline, TEST payment/receipt presentation, farmer dashboard metrics, listings, and profile views.
+- [x] `dart format lib test` completed cleanly.
+- [x] `flutter test --no-pub` passed all 21 tests (including golden capture regeneration for `build/detail.png` and `build/review.png` at 390 × 844).
+- [ ] `flutter analyze --no-pub` reported only the 38 pre-existing Flutter 3.47.0-pre SDK import/localization deprecation notices; zero warnings or errors.
+- [ ] Backend, admin, and native Android/iOS builds were not run in this mobile-only UI/UX pass.
+
+## Guest Mode and public API security (2026-12-23)
+
+- [x] Audited Spring Security (`SecurityConfig`) and method-level authorization: permitted anonymous `GET` only for `/listings`, `/listings/{id}`, `/listings/{id}/images`, `/catalog/categories`, `/catalog/units`, and `/profiles/farmer/{userId}` while matching `GET /listings/mine` (`ROLE_FARMER`) first and keeping all write/private/admin routes protected (`401` unauthenticated, `403` forbidden).
+- [x] Added safe public DTOs (`PublicProductResponse`, `PublicFarmerProfileResponse`) excluding `farmerEmail`, `email`, and personal details; hid closed listings and inactive catalog items from anonymous/non-admin callers; enforced self-or-ADMIN ownership on `GET /profiles/buyer/{userId}`.
+- [x] Implemented LIVE Guest Mode in Flutter with **Explore Kaksekar** on Welcome, public Home/Explore/Search/Filter/Categories/Product Detail/Public Farmer Profile/Language/Help & About, reusable `showAuthPromptSheet`, intended destination & order-quantity preservation across sign-in/registration (BUYER or FARMER), and return to the public marketplace on logout while preserving DEMO separation.
+- [x] Backend `mvnw.cmd verify` built the JAR and passed all 5 Spring/H2 tests (`FarmBackendApplicationTests` + `GuestAndRoleAccessTests` covering Guest, Buyer, Farmer, and Admin access and PII exclusion).
+- [x] Mobile `dart format lib test` completed and `flutter test --no-pub` passed all 26 tests (`demo_store_test`, `produce_flow_test`, `widget_test`, `guest_mode_test`).
+- [ ] Mobile `flutter analyze --no-pub` reported 43 pre-existing Flutter 3.47.0-pre SDK import/localization deprecation notices; zero warnings or errors.
+- [x] Admin `npm run lint` and `npm run build` passed.
+- [ ] PostgreSQL setup and native Android/iOS builds remain with the owner.

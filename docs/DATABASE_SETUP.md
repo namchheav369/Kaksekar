@@ -4,7 +4,7 @@
 
 The `supabase` Spring profile uses the project's session pooler on port 5432 with TLS certificate and hostname verification. It uses the `farmz` schema in the `postgres` database. This keeps FarmZ tables out of the default `public` schema. Leave `farmz` outside the Supabase Data API exposed schemas.
 
-For local development, create or update `farm-backend/src/main/resources/config/application.properties`. Git ignores this file and Maven excludes it from the JAR. Set the JDBC URL, the session pooler username, and the path to the Supabase CA certificate in that file. Use forward slashes in Windows certificate paths. Use the matching environment variables for a deployed service. [Supabase connection instructions](https://supabase.com/docs/guides/database/connecting-to-postgres)
+For local development, create or update `farm-backend/src/main/resources/application.properties`. Git ignores this file and Maven excludes it from the JAR. Set the JDBC URL, the session pooler username, and the path to the Supabase CA certificate in that file. Use forward slashes in Windows certificate paths. Use the matching environment variables for a deployed service. [Supabase connection instructions](https://supabase.com/docs/guides/database/connecting-to-postgres)
 
 ```properties
 # Application
@@ -55,3 +55,9 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 Use Java 21 and installed Maven. Invoke its `mvn.cmd` by full path if Maven is absent from PATH. Startup applies Flyway V1–V10 and then validates the schema with Hibernate. Swagger UI is at `http://localhost:8080/api/v1/swagger-ui.html`.
 
 The default web origins are `http://localhost:5173` for FarmZ Admin and `http://localhost:8081` for FarmZ Mobile. Set `FARMZ_ALLOWED_ORIGINS` to a comma-separated list when using other origins. Android Emulator uses `http://10.0.2.2:8080/api/v1`.
+
+For local Flutter web development, run this from `farm-mobile` to keep Chrome on the allowed origin.
+
+```powershell
+flutter run -d chrome --web-hostname localhost --web-port 8081
+```

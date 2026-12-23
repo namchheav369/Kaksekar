@@ -4,6 +4,7 @@ import com.agrilink.report.service.IssueReportService;
 
 import jakarta.validation.Valid;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,11 +25,13 @@ public class IssueReportController {
     }
 
     @GetMapping("/admin/reports")
+    @PreAuthorize("hasRole('ADMIN')")
     List<IssueReportResponse> list(Authentication auth) {
         return service.list(auth.getName());
     }
 
     @PatchMapping("/admin/reports/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     IssueReportResponse resolve(
             Authentication auth,
             @PathVariable UUID id,

@@ -1,143 +1,77 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../shared/widgets/farmz_brand.dart';
-
-class DashboardOverview extends StatelessWidget {
-  const DashboardOverview({
-    super.key,
-    required this.mode,
-    required this.sales,
-    required this.onListings,
-    required this.onOrders,
-    this.onRefresh,
-  });
-
-  final String mode;
-  final String sales;
-  final VoidCallback onListings;
-  final VoidCallback onOrders;
-  final VoidCallback? onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FarmZCover(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      mode,
-                      style: const TextStyle(color: Color(0xffdceee4)),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      context.tr('Verified TEST sales'),
-                      style: const TextStyle(color: Color(0xffdceee4)),
-                    ),
-                    Text(
-                      sales,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (onRefresh != null)
-                IconButton(
-                  tooltip: context.tr('Refresh'),
-                  onPressed: onRefresh,
-                  color: Colors.white,
-                  icon: const Icon(CupertinoIcons.arrow_clockwise),
-                )
-              else
-                Image.asset('assets/farmz-mark.png', width: 48, height: 48),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(CupertinoIcons.cube_box),
-                title: Text(context.tr('View listings')),
-                trailing: const Icon(CupertinoIcons.chevron_forward, size: 16),
-                onTap: onListings,
-              ),
-              const Divider(height: 1, indent: 56),
-              ListTile(
-                leading: const Icon(CupertinoIcons.doc_text),
-                title: Text(context.tr('View orders')),
-                trailing: const Icon(CupertinoIcons.chevron_forward, size: 16),
-                onTap: onOrders,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
+import '../../shared/widgets/role_widgets.dart';
 
 class DashboardMetrics extends StatelessWidget {
   const DashboardMetrics({super.key, required this.metrics});
 
-  final List<({String label, String value, IconData icon})> metrics;
+  final List<({String label, String value, String? detail})> metrics;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = 12.0;
+        const gap = 10.0;
         final columns =
-            constraints.maxWidth < 330 ||
+            constraints.maxWidth < 270 ||
                 MediaQuery.textScalerOf(context).scale(14) > 20
             ? 1
             : 2;
         final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
-          runSpacing: gap,
+          runSpacing: 10,
           children: [
-            for (final metric in metrics)
+            for (final (index, metric) in metrics.indexed)
               SizedBox(
                 width: width,
                 child: Card(
+                  color: index == 0 ? theme.colorScheme.primaryContainer : null,
+                  shape: index == 0
+                      ? RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.25,
+                            ),
+                          ),
+                        )
+                      : null,
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 5,
                       children: [
-                        Icon(
-                          metric.icon,
-                          size: 21,
-                          color: theme.colorScheme.primary,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          metric.value,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
                         Text(
                           metric.label,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                            color: index == 0
+                                ? FarmZCover.background
+                                : theme.colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                        Text(
+                          metric.value,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontSize: 19,
+                            color: index == 0
+                                ? theme.colorScheme.primary
+                                : FarmZCover.background,
+                          ),
+                        ),
+                        if (metric.detail != null)
+                          Text(
+                            metric.detail!,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -148,4 +82,48 @@ class DashboardMetrics extends StatelessWidget {
       },
     );
   }
+}
+
+class SampleSalesTrend extends StatelessWidget {
+  const SampleSalesTrend({super.key, this.onSales});
+
+  final VoidCallback? onSales;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      RoleSectionHeading(
+        context.tr('Sample TEST sales trend'),
+        action: onSales == null ? null : context.tr('View sales'),
+        onTap: onSales,
+      ),
+      const SizedBox(height: 10),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SvgPicture.asset(
+                    'assets/figma/sample-sales-trend.svg',
+                    semanticsLabel: context.tr('Sample TEST sales trend'),
+                  ),
+                ),
+              ),
+              FarmZStatusLabel(
+                context.tr('DEMO MODE • Sample data'),
+                tone: FarmZTone.warning,
+                compact: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
 }

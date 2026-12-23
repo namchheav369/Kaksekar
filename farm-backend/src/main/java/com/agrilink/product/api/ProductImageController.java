@@ -4,6 +4,7 @@ import com.agrilink.product.service.ProductImageService;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,11 +21,12 @@ public class ProductImageController {
     }
 
     @GetMapping
-    List<ProductImageResponse> list(@PathVariable UUID productId) {
-        return service.list(productId);
+    List<ProductImageResponse> list(@PathVariable UUID productId, Authentication auth) {
+        return service.list(productId, auth);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('FARMER')")
     ProductImageResponse upload(
             Authentication auth,
             @PathVariable UUID productId,
@@ -34,6 +36,7 @@ public class ProductImageController {
     }
 
     @PostMapping("/{imageId}/primary")
+    @PreAuthorize("hasRole('FARMER')")
     ResponseEntity<Void> primary(
             Authentication auth, @PathVariable UUID productId, @PathVariable UUID imageId) {
         service.setPrimary(productId, imageId, auth.getName());
@@ -41,6 +44,7 @@ public class ProductImageController {
     }
 
     @DeleteMapping("/{imageId}")
+    @PreAuthorize("hasRole('FARMER')")
     ResponseEntity<Void> delete(
             Authentication auth, @PathVariable UUID productId, @PathVariable UUID imageId) {
         service.delete(productId, imageId, auth.getName());

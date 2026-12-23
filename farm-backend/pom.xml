@@ -28,7 +28,8 @@
         <directory>src/main/resources</directory>
         <excludes>
           <exclude>application.properties</exclude>
-          <exclude>config/application.properties</exclude>
+          <exclude>application.properties</exclude>
+          <exclude>application.properties.example</exclude>
         </excludes>
       </resource>
     </resources>

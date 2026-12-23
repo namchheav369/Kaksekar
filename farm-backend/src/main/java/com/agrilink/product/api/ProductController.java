@@ -5,6 +5,7 @@ import com.agrilink.product.service.ProductService;
 import jakarta.validation.Valid;
 
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +23,7 @@ public class ProductController {
     }
 
     @GetMapping
-    Page<ProductResponse> browse(
+    Page<PublicProductResponse> browse(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) BigDecimal minPrice,
@@ -37,27 +38,31 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    ProductResponse get(@PathVariable UUID id) {
-        return service.get(id);
+    PublicProductResponse get(@PathVariable UUID id, Authentication auth) {
+        return service.getPublic(id, auth);
     }
 
     @GetMapping("/mine")
+    @PreAuthorize("hasRole('FARMER')")
     List<ProductResponse> mine(Authentication a) {
         return service.mine(a.getName());
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('FARMER')")
     ProductResponse create(Authentication a, @Valid @RequestBody ProductRequest r) {
         return service.create(a.getName(), r);
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('FARMER')")
     ProductResponse update(
             Authentication a, @PathVariable UUID id, @Valid @RequestBody ProductRequest r) {
         return service.update(id, a.getName(), r);
     }
 
     @PostMapping("/{id}/close")
+    @PreAuthorize("hasRole('FARMER')")
     void close(Authentication a, @PathVariable UUID id) {
         service.close(id, a.getName());
     }

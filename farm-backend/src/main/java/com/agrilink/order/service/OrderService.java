@@ -20,6 +20,7 @@ import com.agrilink.payment.domain.Payment;
 import com.agrilink.payment.domain.PaymentStatus;
 import com.agrilink.payment.repository.PaymentRepository;
 import com.agrilink.product.domain.Product;
+import com.agrilink.product.repository.InventoryMovementRepository;
 import com.agrilink.product.repository.ProductRepository;
 
 import org.springframework.http.HttpStatus;
@@ -33,6 +34,7 @@ public class OrderService {
     private final OrderRepository orders;
     private final UserRepository users;
     private final ProductRepository products;
+    private final InventoryMovementRepository movements;
     private final DeliveryRepository deliveries;
     private final OrderStatusHistoryRepository history;
     private final PaymentRepository payments;
@@ -41,12 +43,14 @@ public class OrderService {
             OrderRepository orders,
             UserRepository users,
             ProductRepository products,
+            InventoryMovementRepository movements,
             DeliveryRepository deliveries,
             OrderStatusHistoryRepository history,
             PaymentRepository payments) {
         this.orders = orders;
         this.users = users;
         this.products = products;
+        this.movements = movements;
         this.deliveries = deliveries;
         this.history = history;
         this.payments = payments;
@@ -73,14 +77,15 @@ public class OrderService {
     @Transactional
     public OrderResponse accept(UUID id, String email) {
         Order order = owned(orders.findByIdForUpdate(id), email, Role.FARMER);
+        User actor = user(email);
         Product product =
                 products.findByIdForUpdate(order.getItem().getProduct().getId()).orElseThrow();
         try {
-            product.reserve(order.getItem().getRequestedQty());
+            movements.save(product.reserve(order.getItem().getRequestedQty(), actor, id));
             OrderStatus previous = order.getStatus();
             order.getItem().accept();
             order.accept();
-            record(order, previous, order.getStatus(), user(email), null);
+            record(order, previous, order.getStatus(), actor, null);
             return OrderResponse.from(order);
         } catch (IllegalArgumentException e) {
             throw new ApiException(HttpStatus.CONFLICT, e.getMessage());
@@ -99,21 +104,23 @@ public class OrderService {
     @Transactional
     public OrderResponse cancel(UUID id, String email) {
         Order order = owned(orders.findByIdForUpdate(id), email, null);
+        User actor = user(email);
         boolean reserved = order.getStatus() == OrderStatus.ACCEPTED;
         if (reserved) {
             Product product =
                     products.findByIdForUpdate(order.getItem().getProduct().getId()).orElseThrow();
-            product.release(order.getItem().getRequestedQty());
+            movements.save(product.release(order.getItem().getRequestedQty(), actor, id));
         }
         OrderStatus previous = order.getStatus();
         order.cancel();
-        record(order, previous, order.getStatus(), user(email), null);
+        record(order, previous, order.getStatus(), actor, null);
         return OrderResponse.from(order);
     }
 
     @Transactional
     public OrderResponse confirm(UUID id, String email, DeliveryRequest request) {
         Order order = owned(orders.findByIdForUpdate(id), email, null);
+        User actor = user(email);
         if (order.getStatus() != OrderStatus.ACCEPTED)
             throw new ApiException(HttpStatus.CONFLICT, "Order is not awaiting delivery");
         Delivery delivery =
@@ -131,15 +138,15 @@ public class OrderService {
         if (delivery.farmerConfirmed() && delivery.buyerConfirmed()) {
             Product product =
                     products.findByIdForUpdate(order.getItem().getProduct().getId()).orElseThrow();
-            product.settleDelivery(
-                    order.getItem().getAcceptedQty(), order.getItem().getDeliveredQty());
+            movements.save(product.settleDelivery(
+                    order.getItem().getAcceptedQty(), order.getItem().getDeliveredQty(), actor, id));
             OrderStatus previous = order.getStatus();
             order.finalizeDelivery();
             record(
                     order,
                     previous,
                     order.getStatus(),
-                    user(email),
+                    actor,
                     "Both parties confirmed delivery quantity");
         }
         return OrderResponse.from(order);

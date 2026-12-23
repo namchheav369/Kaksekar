@@ -4,6 +4,7 @@ import com.agrilink.order.service.OrderService;
 
 import jakarta.validation.Valid;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +20,7 @@ public class OrderController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('BUYER')")
     OrderResponse create(Authentication a, @Valid @RequestBody CreateOrderRequest r) {
         return service.create(a.getName(), r);
     }
@@ -34,11 +36,13 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/accept")
+    @PreAuthorize("hasRole('FARMER')")
     OrderResponse accept(Authentication a, @PathVariable UUID id) {
         return service.accept(id, a.getName());
     }
 
     @PostMapping("/{id}/decline")
+    @PreAuthorize("hasRole('FARMER')")
     OrderResponse decline(Authentication a, @PathVariable UUID id) {
         return service.decline(id, a.getName());
     }

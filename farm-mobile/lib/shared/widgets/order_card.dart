@@ -10,7 +10,16 @@ String orderStatus(BuildContext context, DemoOrderStatus s) => switch (s) {
   DemoOrderStatus.delivered => context.tr('Awaiting payment'),
   DemoOrderStatus.reported => context.tr('Awaiting verification'),
   DemoOrderStatus.completed => context.tr('Completed'),
+  DemoOrderStatus.cancelled => context.tr('Cancelled'),
   DemoOrderStatus.declined => context.tr('Declined'),
+};
+
+FarmZTone _demoStatusTone(DemoOrderStatus s) => switch (s) {
+  DemoOrderStatus.requested => FarmZTone.warning,
+  DemoOrderStatus.accepted => FarmZTone.info,
+  DemoOrderStatus.delivered || DemoOrderStatus.reported => FarmZTone.warning,
+  DemoOrderStatus.completed => FarmZTone.success,
+  DemoOrderStatus.cancelled || DemoOrderStatus.declined => FarmZTone.danger,
 };
 
 class OrderCard extends StatelessWidget {
@@ -20,6 +29,12 @@ class OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final qty =
+        (order.deliveredQuantity > 0 && order.status != DemoOrderStatus.accepted
+                ? order.deliveredQuantity
+                : order.quantity)
+            .toString()
+            .replaceFirst(RegExp(r'\.0$'), '');
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -28,10 +43,38 @@ class OrderCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  foregroundColor: theme.colorScheme.primary,
-                  child: const Icon(Icons.receipt_long_outlined),
+                Flexible(
+                  child: FarmZStatusLabel(
+                    orderStatus(context, order.status),
+                    tone: _demoStatusTone(order.status),
+                    compact: true,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(order.id, style: theme.textTheme.bodySmall),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox.square(
+                    dimension: 48,
+                    child: order.product.photo != null
+                        ? Image.asset(
+                            order.product.photo!,
+                            fit: BoxFit.cover,
+                            excludeFromSemantics: true,
+                          )
+                        : ColoredBox(
+                            color: theme.colorScheme.primaryContainer,
+                            child: Icon(
+                              Icons.eco_outlined,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -40,37 +83,37 @@ class OrderCard extends StatelessWidget {
                     children: [
                       Text(
                         context.demoText(order.product.title),
-                        style: theme.textTheme.titleMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                        ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
-                        '${order.id} · ${order.quantity.toStringAsFixed(0)} ${context.demoText(order.product.unit)}',
+                        '$qty ${context.demoText(order.product.unit)}',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            const Divider(),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                FarmZStatusLabel(orderStatus(context, order.status)),
+                const SizedBox(width: 8),
                 Text(
-                  '\$${order.total.toStringAsFixed(2)}',
-                  style: theme.textTheme.titleMedium?.copyWith(
+                  'USD ${order.total.toStringAsFixed(2)}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
-            if (action != null)
+            if (action != null) ...[
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 10),
+                child: Divider(height: 1),
+              ),
               Align(alignment: AlignmentDirectional.centerEnd, child: action),
+            ],
           ],
         ),
       ),

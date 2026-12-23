@@ -4,8 +4,11 @@ import '../config/app_config.dart';
 import '../auth/token_storage.dart';
 
 class ApiClient {
-  ApiClient({required this.config, TokenStorage? tokenStorage})
-    : _tokens = tokenStorage ?? TokenStorage() {
+  ApiClient({
+    required this.config,
+    TokenStorage? tokenStorage,
+    void Function()? onSessionExpired,
+  }) : _tokens = tokenStorage ?? TokenStorage() {
     if (config.isDemo) return;
     _dio = Dio(
       BaseOptions(
@@ -29,7 +32,12 @@ class ApiClient {
             return handler.next(error);
           }
           final refresh = await _tokens.refreshToken();
-          if (refresh == null) return handler.next(error);
+          if (refresh == null) {
+            if (error.requestOptions.headers.containsKey('Authorization')) {
+              onSessionExpired?.call();
+            }
+            return handler.next(error);
+          }
           try {
             final response = await Dio(BaseOptions(baseUrl: config.baseUrl))
                 .post('/auth/refresh', data: {'refreshToken': refresh});
@@ -47,8 +55,15 @@ class ApiClient {
               ),
             );
             handler.resolve(retry);
+          } on DioException catch (refreshError) {
+            final status = refreshError.response?.statusCode;
+            if ((status == 401 || status == 403) &&
+                await _tokens.refreshToken() == refresh) {
+              await _tokens.clear();
+              onSessionExpired?.call();
+            }
+            handler.next(error);
           } catch (_) {
-            await _tokens.clear();
             handler.next(error);
           }
         },

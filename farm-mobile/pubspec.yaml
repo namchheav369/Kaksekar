@@ -37,6 +37,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  flutter_svg: ^2.2.0
   dio: ^5.8.0+1
   flutter_secure_storage: ^9.2.4
 
@@ -65,6 +66,7 @@ flutter:
     - assets/farmz-mark.png
     - assets/farmz-market-hero.jpg
     - assets/demo/
+    - assets/figma/
   fonts:
     - family: Inter
       fonts:

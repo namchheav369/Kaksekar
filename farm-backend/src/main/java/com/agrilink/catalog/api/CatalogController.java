@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -20,13 +21,22 @@ public class CatalogController {
     }
 
     @GetMapping("/categories")
-    List<CategoryResponse> categories(@RequestParam(defaultValue = "true") boolean active) {
-        return service.categories(active);
+    List<CategoryResponse> categories(
+            @RequestParam(defaultValue = "true") boolean active, Authentication auth) {
+        return service.categories(active || !isAdmin(auth));
     }
 
     @GetMapping("/units")
-    List<UnitResponse> units(@RequestParam(defaultValue = "true") boolean active) {
-        return service.units(active);
+    List<UnitResponse> units(
+            @RequestParam(defaultValue = "true") boolean active, Authentication auth) {
+        return service.units(active || !isAdmin(auth));
+    }
+
+    private boolean isAdmin(Authentication auth) {
+        return auth != null
+                && auth.isAuthenticated()
+                && auth.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
     }
 
     @PostMapping("/categories")

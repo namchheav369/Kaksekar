@@ -1,98 +1,149 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/profile_repository.dart';
+import '../../shared/widgets/entry_widgets.dart';
 import '../../shared/widgets/farmz_brand.dart';
 import '../../shared/widgets/personal_details_fields.dart';
+
+enum _EntryStep { signIn, account, role, registration, setup }
 
 class LiveLoginPage extends StatefulWidget {
   const LiveLoginPage({
     super.key,
     required this.auth,
     required this.onAuthenticated,
+    this.profiles,
+    this.startRegistration = false,
+    this.onClose,
   });
+
   final AuthRepository auth;
+  final ProfileRepository? profiles;
   final ValueChanged<String> onAuthenticated;
+  final bool startRegistration;
+  final VoidCallback? onClose;
 
   @override
   State<LiveLoginPage> createState() => _LiveLoginPageState();
 }
 
 class _LiveLoginPageState extends State<LiveLoginPage> {
+  late _EntryStep _step = widget.startRegistration
+      ? _EntryStep.account
+      : _EntryStep.signIn;
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirmation = TextEditingController();
+  final _farmName = TextEditingController();
+  final _location = TextEditingController();
+  final _displayName = TextEditingController();
   PersonalDetails _details = (fullName: '', dateOfBirth: null, sex: null);
 
-  bool _busy = false;
-  bool _registering = false;
-  bool _showPassword = false;
-  bool _showConfirmation = false;
   String? _role;
   String? _error;
+  bool _busy = false;
+  bool _invalidSignIn = false;
+  bool get _farmer => _role == 'FARMER';
 
   @override
   void dispose() {
-    _email.dispose();
-    _password.dispose();
-    _confirmation.dispose();
+    for (final controller in [
+      _email,
+      _password,
+      _confirmation,
+      _farmName,
+      _location,
+      _displayName,
+    ]) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> _login() async {
+  void _go(_EntryStep step) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _step = step;
+      _error = null;
+      _invalidSignIn = false;
+    });
+  }
+
+  void _checkAccount() {
+    final password = _password.text;
+    final error = _details.fullName.trim().isEmpty
+        ? 'Enter your full name.'
+        : _email.text.trim().isEmpty
+        ? 'Enter your email and password.'
+        : password.length < 8 || password.length > 72
+        ? 'Use 8 to 72 characters for your password.'
+        : _confirmation.text.isEmpty
+        ? 'Confirm your password.'
+        : _confirmation.text != password
+        ? 'Passwords do not match.'
+        : null;
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    _go(_EntryStep.role);
+  }
+
+  Future<void> _authenticate({required bool register}) async {
     if (_busy) return;
-    if (_email.text.trim().isEmpty || _password.text.isEmpty) {
+    final email = _email.text.trim();
+    final password = _password.text;
+    if (email.isEmpty || password.isEmpty) {
       setState(() => _error = 'Enter your email and password.');
       return;
     }
-    final role = _role;
-    if (_registering) {
-      final password = _password.text;
-      final error = _details.fullName.trim().isEmpty
-          ? 'Enter your full name.'
-          : password.length < 8 || password.length > 72
-          ? 'Use 8 to 72 characters for your password.'
-          : _confirmation.text.isEmpty
-          ? 'Confirm your password.'
-          : _confirmation.text != password
-          ? 'Passwords do not match.'
-          : role == null
-          ? 'Choose Buyer or Farmer to continue.'
-          : null;
-      if (error != null) {
-        setState(() => _error = error);
-        return;
-      }
+    if (register && _farmer && _farmName.text.trim().isEmpty) {
+      setState(() => _error = 'Enter your farm name.');
+      return;
     }
+    FocusScope.of(context).unfocus();
     setState(() {
       _busy = true;
       _error = null;
+      _invalidSignIn = false;
     });
     try {
-      final email = _email.text.trim();
-      final password = _password.text;
-      final response = _registering
+      final data = register
           ? await widget.auth.register(
               email,
               password,
-              role!,
+              _role!,
               fullName: _details.fullName.trim(),
               dateOfBirth: _details.dateOfBirth,
               sex: _details.sex,
             )
           : await widget.auth.login(email, password);
-      if (mounted) widget.onAuthenticated(response['role'] as String);
+      if (!mounted) return;
+      final role = data['role'] as String;
+      _password.clear();
+      _confirmation.clear();
+      if (register && widget.profiles != null) {
+        _role = role;
+        _displayName.text = _details.fullName.trim();
+        _go(_EntryStep.setup);
+      } else {
+        widget.onAuthenticated(role);
+      }
     } on DioException catch (error) {
       if (!mounted) return;
       final data = error.response?.data;
-      setState(
-        () => _error = error.response?.statusCode == 401
+      setState(() {
+        _invalidSignIn = !register && error.response?.statusCode == 401;
+        _error = _invalidSignIn
             ? 'Email or password is incorrect.'
             : data is Map && data['message'] is String
             ? data['message'] as String
-            : 'Unable to complete the request. Check your details or try again.',
-      );
+            : 'Unable to complete the request. Check your details or try again.';
+      });
     } on FormatException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {
@@ -100,306 +151,391 @@ class _LiveLoginPageState extends State<LiveLoginPage> {
     }
   }
 
-  Widget _passwordField({
-    required TextEditingController controller,
-    required String label,
-    required bool visible,
-    required VoidCallback toggle,
-    ValueChanged<String>? onSubmitted,
-  }) => TextField(
-    controller: controller,
+  Future<void> _saveProfile() async {
+    if (_busy) return;
+    if (!_farmer && _displayName.text.trim().isEmpty) {
+      setState(() => _error = 'Enter your display name.');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final profiles = widget.profiles!;
+      if (_farmer) {
+        final location = _location.text.trim();
+        await profiles.saveFarmerProfile(
+          _farmName.text.trim(),
+          location.isEmpty ? null : location,
+        );
+      } else {
+        await profiles.saveBuyerProfile(_displayName.text.trim(), null);
+      }
+      if (mounted) widget.onAuthenticated(_role!);
+    } on DioException {
+      if (mounted) setState(() => _error = 'Could not save profile.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _emailField() => EntryField(
+    key: const ValueKey('email'),
+    label: context.tr('Email'),
+    hint: 'name@example.com',
+    controller: _email,
     enabled: !_busy,
-    obscureText: !visible,
-    onSubmitted: onSubmitted,
-    textInputAction: onSubmitted == null
-        ? TextInputAction.next
-        : TextInputAction.done,
-    decoration: InputDecoration(
-      labelText: context.tr(label),
-      prefixIcon: const Icon(Icons.lock_outline),
-      suffixIcon: IconButton(
-        tooltip: context.tr(visible ? 'Hide password' : 'Show password'),
-        icon: Icon(
-          visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-        ),
-        onPressed: toggle,
-      ),
-    ),
+    prefixIcon: Icons.mail_outline_rounded,
+    keyboardType: TextInputType.emailAddress,
+    autofillHints: const [AutofillHints.email],
   );
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              FarmZCover(
-                photo: true,
+  Widget _passwordField({bool create = false}) => EntryField(
+    key: ValueKey(create ? 'createPassword' : 'signInPassword'),
+    label: context.tr(create ? 'Create password' : 'Password'),
+    hint: context.tr(create ? 'At least 8 characters' : 'Enter your password'),
+    controller: _password,
+    enabled: !_busy,
+    password: true,
+    prefixIcon: Icons.lock_outline_rounded,
+    invalid: _invalidSignIn,
+    autofillHints: [
+      create ? AutofillHints.newPassword : AutofillHints.password,
+    ],
+    onSubmitted: create ? null : (_) => _authenticate(register: false),
+  );
+
+  (String, String, List<Widget>, List<Widget>) _content() {
+    switch (_step) {
+      case _EntryStep.signIn:
+        return (
+          _invalidSignIn ? 'Check your sign-in details' : 'Welcome back',
+          _invalidSignIn
+              ? 'Email or password is incorrect.'
+              : 'Sign in to your account',
+          [
+            _emailField(),
+            _passwordField(),
+            EntryOption(
+              icon: Icons.language_rounded,
+              title: context.tr('Language'),
+              subtitle: 'English · ខ្មែរ',
+              onTap: () => FarmLanguageButton.chooseLanguage(context),
+            ),
+          ],
+          [
+            _primary('Sign in', () => _authenticate(register: false)),
+            _secondary('Create an account', () => _go(_EntryStep.account)),
+          ],
+        );
+      case _EntryStep.account:
+        return (
+          'Create an account',
+          'Start with your details, then choose a role.',
+          [
+            EntryField(
+              label: context.tr('Full name'),
+              hint: context.tr('Enter your full name.'),
+              prefixIcon: Icons.person_outline_rounded,
+              initialValue: _details.fullName,
+              maxLength: 120,
+              autofillHints: const [AutofillHints.name],
+              onChanged: (name) => _details = (
+                fullName: name,
+                dateOfBirth: _details.dateOfBirth,
+                sex: _details.sex,
+              ),
+            ),
+            _emailField(),
+            _passwordField(create: true),
+            EntryField(
+              label: context.tr('Confirm password'),
+              prefixIcon: Icons.lock_outline_rounded,
+              controller: _confirmation,
+              password: true,
+            ),
+          ],
+          [
+            _primary('Continue', _checkAccount),
+            _secondary('Back to sign in', () => _go(_EntryStep.signIn)),
+          ],
+        );
+      case _EntryStep.role:
+        return (
+          'How will you use Kaksekar?',
+          'Choose the account type that fits you.',
+          [
+            for (final (role, title, detail, icon) in const [
+              (
+                'BUYER',
+                'I’m a buyer',
+                'Find fresh produce for home or business.',
+                Icons.shopping_basket_outlined,
+              ),
+              (
+                'FARMER',
+                'I’m a farmer',
+                'List your harvest and manage orders.',
+                Icons.agriculture_outlined,
+              ),
+            ])
+              EntryOption(
+                icon: icon,
+                title: context.tr(title),
+                subtitle: context.tr(detail),
+                onTap: () {
+                  _role = role;
+                  _go(_EntryStep.registration);
+                },
+              ),
+          ],
+          [],
+        );
+      case _EntryStep.registration:
+        return (
+          _farmer ? 'Farmer registration' : 'Buyer registration',
+          _farmer
+              ? 'Tell buyers who they’re ordering from.'
+              : 'Set up your shopping account.',
+          [
+            if (_farmer) ...[
+              EntryField(
+                label: context.tr('Farm name'),
+                prefixIcon: Icons.storefront_outlined,
+                controller: _farmName,
+                enabled: !_busy,
+              ),
+              EntryField(
+                label: context.tr('Province'),
+                prefixIcon: Icons.location_on_outlined,
+                controller: _location,
+                enabled: !_busy,
+                highlight: true,
+              ),
+            ] else ...[
+              Card(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Image.asset(
-                              'assets/farmz-mark.png',
-                              width: 32,
-                              height: 32,
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              FarmZBrand.name,
-                              style: TextStyle(fontWeight: FontWeight.w800),
-                            ),
-                          ],
-                        ),
-                        const _AuthLanguageButton(),
-                      ],
+                    ListTile(
+                      leading: const Icon(Icons.person_outline_rounded),
+                      title: Text(context.tr('Full name')),
+                      subtitle: Text(_details.fullName),
                     ),
-                    const SizedBox(height: 28),
-                    Text(
-                      context.tr(FarmZBrand.tagline),
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      leading: const Icon(Icons.shopping_basket_outlined),
+                      title: Text(context.tr('Account type')),
+                      subtitle: Text(context.tr('Buyer')),
                     ),
-                    const SizedBox(height: 6),
-                    Text(context.tr('Buy and sell fresh Cambodian produce.')),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SegmentedButton<bool>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: false,
-                            label: Text(context.tr('Sign in')),
-                          ),
-                          ButtonSegment(
-                            value: true,
-                            label: Text(context.tr('Register')),
-                          ),
-                        ],
-                        selected: {_registering},
-                        onSelectionChanged: _busy
-                            ? null
-                            : (selection) => setState(() {
-                                _registering = selection.single;
-                                _error = null;
-                                _showPassword = false;
-                                _showConfirmation = false;
-                                _confirmation.clear();
-                                _role = null;
-                              }),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        context.tr(
-                          _registering
-                              ? 'Create your account'
-                              : 'Sign in to your account',
-                        ),
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 12),
-                      if (_registering) ...[
-                        FullNameField(
-                          value: _details.fullName,
-                          enabled: !_busy,
-                          onChanged: (name) => setState(() {
-                            _details = (
-                              fullName: name,
-                              dateOfBirth: _details.dateOfBirth,
-                              sex: _details.sex,
-                            );
-                          }),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      TextField(
-                        controller: _email,
-                        enabled: !_busy,
-                        textInputAction: TextInputAction.next,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Email'),
-                          prefixIcon: const Icon(Icons.mail_outline),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _passwordField(
-                        controller: _password,
-                        label: 'Password',
-                        visible: _showPassword,
-                        toggle: () =>
-                            setState(() => _showPassword = !_showPassword),
-                        onSubmitted: _registering ? null : (_) => _login(),
-                      ),
-                      if (_registering) ...[
-                        const SizedBox(height: 12),
-                        _passwordField(
-                          controller: _confirmation,
-                          label: 'Confirm password',
-                          visible: _showConfirmation,
-                          toggle: () => setState(
-                            () => _showConfirmation = !_showConfirmation,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        OptionalPersonalDetailsFields(
-                          details: _details,
-                          enabled: !_busy,
-                          onChanged: (details) =>
-                              setState(() => _details = details),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          context.tr('Choose your account type'),
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        for (final (role, label, detail, icon) in const [
-                          (
-                            'BUYER',
-                            'Buyer',
-                            'Browse produce and place orders.',
-                            Icons.shopping_basket_outlined,
-                          ),
-                          (
-                            'FARMER',
-                            'Farmer',
-                            'List produce and manage orders.',
-                            Icons.eco_outlined,
-                          ),
-                        ])
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: _RoleOption(
-                              label: context.tr(label),
-                              detail: context.tr(detail),
-                              icon: icon,
-                              selected: _role == role,
-                              onTap: _busy
-                                  ? null
-                                  : () => setState(() {
-                                      _role = role;
-                                      _error = null;
-                                    }),
-                            ),
-                          ),
-                      ],
-                      if (_error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: Text(
-                            context.tr(_error!),
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        ),
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _busy ? null : _login,
-                          child: _busy
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(
-                                  _registering
-                                      ? context.tr('Create account')
-                                      : context.tr('Sign in'),
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+            ],
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+                child: OptionalPersonalDetailsFields(
+                  details: _details,
+                  enabled: !_busy,
+                  onChanged: (details) => setState(() => _details = details),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
+            ),
+          ],
+          [
+            _primary(
+              _farmer ? 'Set up farm profile' : 'Set up buyer profile',
+              () => _authenticate(register: true),
+            ),
+          ],
+        );
+      case _EntryStep.setup:
+        return (
+          _farmer ? 'Set up your farm' : 'Set up your profile',
+          _farmer
+              ? 'This information appears on your public farm profile.'
+              : 'Choose how your name appears in Kaksekar.',
+          [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.asset(
+                _farmer ? 'assets/figma/farmer.png' : 'assets/figma/buyer.png',
+                height: 156,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+            EntryField(
+              label: context.tr(_farmer ? 'Farm location' : 'Display name'),
+              prefixIcon: _farmer
+                  ? Icons.location_on_outlined
+                  : Icons.badge_outlined,
+              controller: _farmer ? _location : _displayName,
+              enabled: !_busy,
+            ),
+          ],
+          [
+            _primary(
+              _farmer ? 'Save and open dashboard' : 'Save and browse produce',
+              _saveProfile,
+            ),
+            _secondary('Skip', () => widget.onAuthenticated(_role!)),
+          ],
+        );
+    }
+  }
 
-class _AuthLanguageButton extends StatelessWidget {
-  const _AuthLanguageButton();
+  Widget _primary(String label, VoidCallback onPressed) => FilledButton(
+    onPressed: _busy ? null : onPressed,
+    child: _busy
+        ? const SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          )
+        : Text(context.tr(label)),
+  );
+
+  Widget _secondary(String label, VoidCallback onPressed) => OutlinedButton(
+    onPressed: _busy ? null : onPressed,
+    child: Text(context.tr(label)),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final language = FarmLanguage.of(context);
-    final next = language.selected == FarmLocale.english
-        ? FarmLocale.khmer
-        : FarmLocale.english;
-    return Tooltip(
-      message: context.tr('Language'),
-      child: FilledButton.tonal(
-        onPressed: () => language.controller.select(next),
-        child: Text(next.label),
-      ),
+    final theme = Theme.of(context);
+    final (title, detail, fields, actions) = _content();
+    final back = switch (_step) {
+      _EntryStep.role => _EntryStep.account,
+      _EntryStep.registration => _EntryStep.role,
+      _ => null,
+    };
+    final stepIndex = switch (_step) {
+      _EntryStep.signIn => null,
+      _EntryStep.account => 1,
+      _EntryStep.role => 2,
+      _EntryStep.registration => 3,
+      _EntryStep.setup => 4,
+    };
+    final error = _error;
+    final VoidCallback? onBack = _busy
+        ? null
+        : back != null
+        ? () => _go(back)
+        : widget.onClose;
+    return EntryScreen(
+      onBack: onBack,
+      actions: actions,
+      children: [
+        if (stepIndex != null) ...[
+          Row(
+            spacing: 6,
+            children: [
+              for (var i = 1; i <= 4; i++)
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: i <= stepIndex
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
+        FarmZHeading(
+          context.tr(title),
+          context.tr(detail),
+          key: ValueKey(_step),
+        ),
+        const SizedBox(height: 6),
+        for (final field in fields) ...[const SizedBox(height: 12), field],
+        if (error != null) ...[
+          const SizedBox(height: 14),
+          Semantics(
+            liveRegion: true,
+            child: FarmZNoticeCard(
+              icon: Icons.error_outline_rounded,
+              title: context.tr('Unable to continue'),
+              body: context.tr(error),
+              tone: FarmZTone.danger,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
 
-class _RoleOption extends StatelessWidget {
-  const _RoleOption({
-    required this.label,
-    required this.detail,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
+class SessionExpiredPage extends StatelessWidget {
+  const SessionExpiredPage({super.key, required this.onSignIn, this.onGuest});
 
-  final String label;
-  final String detail;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback? onTap;
+  final VoidCallback onSignIn;
+  final VoidCallback? onGuest;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Card(
-        color: selected ? colors.primaryContainer : colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: selected ? colors.primary : colors.outlineVariant,
+    final theme = Theme.of(context);
+    return EntryScreen(
+      showWordmark: false,
+      onBack: onGuest ?? onSignIn,
+      actions: [
+        FilledButton(
+          onPressed: onSignIn,
+          child: Text(context.tr('Sign in again')),
+        ),
+        if (onGuest != null)
+          OutlinedButton(
+            onPressed: onGuest,
+            child: Text(context.tr('Continue as guest')),
+          ),
+      ],
+      children: [
+        FarmZHeading(
+          context.tr('Session expired'),
+          context.tr(
+            'Sign in again to continue. Your orders and account details are safe.',
           ),
         ),
-        child: ListTile(
-          onTap: onTap,
-          leading: Icon(icon),
-          title: Text(label),
-          subtitle: Text(detail),
-          trailing: Icon(
-            selected ? Icons.check_circle : Icons.radio_button_unchecked,
+        const SizedBox(height: 12),
+        Card(
+          color: theme.colorScheme.primaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: SvgPicture.asset('assets/figma/lock.svg'),
+                ),
+                Text(
+                  context.tr('Your session has ended'),
+                  style: theme.textTheme.headlineSmall,
+                ),
+                Text(context.tr('Sign in to access your Kaksekar account.')),
+              ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

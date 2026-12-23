@@ -10,16 +10,22 @@ import com.agrilink.catalog.repository.UnitRepository;
 import com.agrilink.common.error.ApiException;
 import com.agrilink.product.api.ProductRequest;
 import com.agrilink.product.api.ProductResponse;
+import com.agrilink.product.api.PublicProductResponse;
 import com.agrilink.product.domain.Product;
 import com.agrilink.product.repository.ProductRepository;
+import com.agrilink.profile.domain.FarmerProfile;
+import com.agrilink.profile.repository.FarmerProfileRepository;
 
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ProductService {
@@ -27,16 +33,19 @@ public class ProductService {
     private final UserRepository users;
     private final CategoryRepository categories;
     private final UnitRepository units;
+    private final FarmerProfileRepository farmerProfiles;
 
     public ProductService(
             ProductRepository products,
             UserRepository users,
             CategoryRepository categories,
-            UnitRepository units) {
+            UnitRepository units,
+            FarmerProfileRepository farmerProfiles) {
         this.products = products;
         this.users = users;
         this.categories = categories;
         this.units = units;
+        this.farmerProfiles = farmerProfiles;
     }
 
     @Transactional
@@ -85,7 +94,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductResponse> browse(
+    public Page<PublicProductResponse> browse(
             String q,
             String category,
             BigDecimal minPrice,
@@ -101,15 +110,36 @@ public class ProductService {
                 "asc".equalsIgnoreCase(sort) ? Sort.Direction.ASC : Sort.Direction.DESC;
         String property = "price".equalsIgnoreCase(sort) ? "price" : "createdAt";
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, property));
-        return products.search(q, category, minPrice, maxPrice, minQty, availableOnly, pageable)
-                .map(ProductResponse::from);
+        Page<Product> result =
+                products.search(q, category, minPrice, maxPrice, minQty, availableOnly, pageable);
+        Set<UUID> farmerIds =
+                result.getContent().stream()
+                        .map(product -> product.getFarmer().getId())
+                        .collect(Collectors.toSet());
+        Map<UUID, FarmerProfile> profiles =
+                farmerIds.isEmpty()
+                        ? Map.of()
+                        : farmerProfiles.findByUserIdIn(farmerIds).stream()
+                                .collect(
+                                        Collectors.toMap(
+                                                FarmerProfile::getUserId, Function.identity()));
+        return result.map(
+                product ->
+                        PublicProductResponse.from(
+                                product, profiles.get(product.getFarmer().getId())));
     }
 
     @Transactional(readOnly = true)
-    public ProductResponse get(UUID id) {
-        return products.findById(id)
-                .map(ProductResponse::from)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Listing not found"));
+    public PublicProductResponse getPublic(UUID id, Authentication auth) {
+        Product product =
+                products.findById(id)
+                        .orElseThrow(
+                                () -> new ApiException(HttpStatus.NOT_FOUND, "Listing not found"));
+        if (!"ACTIVE".equals(product.getStatus()) && !canViewNonActive(product, auth)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Listing not found");
+        }
+        FarmerProfile profile = farmerProfiles.findById(product.getFarmer().getId()).orElse(null);
+        return PublicProductResponse.from(product, profile);
     }
 
     @Transactional(readOnly = true)
@@ -122,6 +152,14 @@ public class ProductService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Only farmers can manage listings");
         }
         return products.findByFarmerId(farmer.getId()).stream().map(ProductResponse::from).toList();
+    }
+
+    private boolean canViewNonActive(Product product, Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) return false;
+        boolean isAdmin =
+                auth.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        return isAdmin || product.getFarmer().getEmail().equalsIgnoreCase(auth.getName());
     }
 
     private Product owned(UUID id, String email) {

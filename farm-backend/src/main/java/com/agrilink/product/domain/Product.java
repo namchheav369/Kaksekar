@@ -111,24 +111,36 @@ public class Product {
         return status;
     }
 
-    public void reserve(BigDecimal qty) {
+    public InventoryMovement reserve(BigDecimal qty, User actor, UUID orderId) {
         if (qty.signum() <= 0 || availableQty.compareTo(qty) < 0)
             throw new IllegalArgumentException("Insufficient stock");
+        BigDecimal prevAvail = availableQty;
+        BigDecimal prevReserved = reservedQty;
         availableQty = availableQty.subtract(qty);
         reservedQty = reservedQty.add(qty);
         updatedAt = Instant.now();
+        return new InventoryMovement(this, "RESERVE", qty, "ORDER", orderId,
+                prevAvail, prevReserved, availableQty, reservedQty, actor);
     }
 
-    public void release(BigDecimal qty) {
+    public InventoryMovement release(BigDecimal qty, User actor, UUID orderId) {
+        BigDecimal prevAvail = availableQty;
+        BigDecimal prevReserved = reservedQty;
         availableQty = availableQty.add(qty);
         reservedQty = reservedQty.subtract(qty).max(BigDecimal.ZERO);
         updatedAt = Instant.now();
+        return new InventoryMovement(this, "RELEASE", qty.negate(), "ORDER", orderId,
+                prevAvail, prevReserved, availableQty, reservedQty, actor);
     }
 
-    public void settleDelivery(BigDecimal accepted, BigDecimal delivered) {
+    public InventoryMovement settleDelivery(BigDecimal accepted, BigDecimal delivered, User actor, UUID orderId) {
+        BigDecimal prevAvail = availableQty;
+        BigDecimal prevReserved = reservedQty;
         availableQty = availableQty.add(accepted.subtract(delivered));
         reservedQty = reservedQty.subtract(accepted).max(BigDecimal.ZERO);
         updatedAt = Instant.now();
+        return new InventoryMovement(this, "SETTLE_DELIVERY", accepted.negate(), "ORDER", orderId,
+                prevAvail, prevReserved, availableQty, reservedQty, actor);
     }
 
     public void update(String title, BigDecimal price, BigDecimal qty) {

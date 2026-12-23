@@ -9,6 +9,7 @@ import com.agrilink.product.repository.ProductRepository;
 import com.agrilink.storage.StorageService;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -62,10 +63,25 @@ public class ProductImageService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductImageResponse> list(UUID productId) {
+    public List<ProductImageResponse> list(UUID productId, Authentication auth) {
+        Product product =
+                products.findById(productId)
+                        .orElseThrow(
+                                () -> new ApiException(HttpStatus.NOT_FOUND, "Listing not found"));
+        if (!"ACTIVE".equals(product.getStatus()) && !canViewNonActive(product, auth)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Listing not found");
+        }
         return images.findByProductIdOrderBySortOrderAsc(productId).stream()
                 .map(ProductImageResponse::from)
                 .toList();
+    }
+
+    private boolean canViewNonActive(Product product, Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) return false;
+        boolean isAdmin =
+                auth.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        return isAdmin || product.getFarmer().getEmail().equalsIgnoreCase(auth.getName());
     }
 
     @Transactional

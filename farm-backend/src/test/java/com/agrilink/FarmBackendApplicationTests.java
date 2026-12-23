@@ -24,6 +24,7 @@ import com.agrilink.payment.api.PaymentReportRequest;
 import com.agrilink.payment.domain.PaymentStatus;
 import com.agrilink.payment.service.PaymentService;
 import com.agrilink.product.api.ProductRequest;
+import com.agrilink.product.repository.InventoryMovementRepository;
 import com.agrilink.product.repository.ProductRepository;
 import com.agrilink.product.service.ProductService;
 
@@ -42,6 +43,7 @@ class FarmBackendApplicationTests {
     @Autowired UserService accounts;
     @Autowired Validator validator;
     @Autowired ProductRepository products;
+    @Autowired InventoryMovementRepository movements;
     @Autowired ProductService listings;
     @Autowired CategoryRepository categories;
     @Autowired UnitRepository units;
@@ -109,6 +111,11 @@ class FarmBackendApplicationTests {
                 orders.create(buyer, new CreateOrderRequest(product.id(), BigDecimal.ONE)).id();
         orders.accept(cancelled, farmer);
         assertThat(orders.cancel(cancelled, buyer).status()).isEqualTo("CANCELLED");
+        var cancelledMoves = movements.findByReferenceTypeAndReferenceId("ORDER", cancelled);
+        assertThat(cancelledMoves).extracting(m -> m.getMovementType())
+                .containsExactlyInAnyOrder("RESERVE", "RELEASE");
+        assertThat(cancelledMoves).filteredOn(m -> m.getMovementType().equals("RELEASE"))
+                .singleElement().satisfies(m -> assertThat(m.getQuantity()).isEqualByComparingTo("-1"));
         assertThat(products.findById(product.id()).orElseThrow().getAvailableQty())
                 .isEqualByComparingTo("10");
         var declined =
@@ -127,6 +134,11 @@ class FarmBackendApplicationTests {
         var delivery = new DeliveryRequest(new BigDecimal("3"), true);
         assertThat(orders.confirm(order, farmer, delivery).status()).isEqualTo("ACCEPTED");
         var delivered = orders.confirm(order, buyer, delivery);
+        var orderMoves = movements.findByReferenceTypeAndReferenceId("ORDER", order);
+        assertThat(orderMoves).extracting(m -> m.getMovementType())
+                .containsExactlyInAnyOrder("RESERVE", "SETTLE_DELIVERY");
+        assertThat(orderMoves).filteredOn(m -> m.getMovementType().equals("SETTLE_DELIVERY"))
+                .singleElement().satisfies(m -> assertThat(m.getQuantity()).isEqualByComparingTo("-4"));
         assertThat(delivered.status()).isEqualTo("AWAITING_PAYMENT");
         assertThat(delivered.paymentStatus()).isEqualTo(PaymentStatus.PENDING);
         assertThat(products.findById(product.id()).orElseThrow().getAvailableQty())

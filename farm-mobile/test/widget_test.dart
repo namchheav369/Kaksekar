@@ -59,7 +59,11 @@ class _MockAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  setUp(
+    () => FlutterSecureStorage.setMockInitialValues({
+      'farmz.onboardingComplete': 'true',
+    }),
+  );
 
   for (final farmer in [true, false]) {
     testWidgets(
@@ -143,16 +147,15 @@ void main() {
           await tester.pumpAndSettle();
           final changePassword = find.text('Change password');
           await tester.scrollUntilVisible(changePassword, 200);
+          await tester.ensureVisible(changePassword);
+          await tester.pumpAndSettle();
           await tester.tap(changePassword);
           await tester.pumpAndSettle();
-          final fields = find.descendant(
-            of: find.byType(AlertDialog),
-            matching: find.byType(TextFormField),
-          );
+          final fields = find.byType(TextFormField);
           await tester.enterText(fields.at(0), 'current-test-password');
           await tester.enterText(fields.at(1), 'next-test-password');
           await tester.enterText(fields.at(2), 'next-test-password');
-          await tester.tap(find.text('Save'));
+          await tester.tap(find.text('Update password'));
           await tester.pumpAndSettle();
           expect(adapter.requests, contains('POST /users/me/change-password'));
           expect(find.text('Password changed.'), findsOneWidget);
@@ -180,10 +183,16 @@ void main() {
           await tester.scrollUntilVisible(logout, 300);
           await tester.tap(logout);
           await tester.pumpAndSettle();
-          expect(loggedOut, isFalse);
+          final dialog = find.byType(AlertDialog);
           await tester.tap(
-            find.descendant(of: find.byType(AlertDialog), matching: logout),
+            find.descendant(of: dialog, matching: find.text('Cancel')),
           );
+          await tester.pumpAndSettle();
+          expect(loggedOut, isFalse);
+          expect(dialog, findsNothing);
+          await tester.tap(logout);
+          await tester.pumpAndSettle();
+          await tester.tap(find.descendant(of: dialog, matching: logout));
           await tester.pumpAndSettle();
           expect(loggedOut, isTrue);
         }
@@ -272,6 +281,12 @@ void main() {
     await tester.enterText(fields.at(1), '6000');
     await tester.enterText(fields.at(2), '10');
     await tester.pumpAndSettle();
+    final preview = find.text('Preview listing');
+    await tester.ensureVisible(preview);
+    await tester.tap(preview);
+    await tester.pumpAndSettle();
+    expect(adapter.requests, ['GET /listings/mine']);
+    expect(find.text('KHR 6000'), findsOneWidget);
     final publish = find.text('Publish listing');
     await tester.ensureVisible(publish);
     await tester.tap(publish);
@@ -310,6 +325,12 @@ void main() {
           orders: OrderRepository(client),
         ),
       ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Load more'),
+      150,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Load more'));
@@ -367,34 +388,55 @@ void main() {
   testWidgets('Buyer can correct an order quantity above stock', (
     tester,
   ) async {
-    FlutterSecureStorage.setMockInitialValues({'farmz.language': 'en'});
+    FlutterSecureStorage.setMockInitialValues({
+      'farmz.language': 'en',
+      'farmz.onboardingComplete': 'true',
+    });
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const FarmZApp());
     await tester.pumpAndSettle();
-    final request = find.text('Request').first;
-    await tester.ensureVisible(request);
-    await tester.tap(request);
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    final produce = find.text('Organic vegetables');
+    await tester.scrollUntilVisible(
+      produce,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(produce);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.textContaining('Quantity'));
+    await tester.tap(find.textContaining('Quantity'));
     await tester.pumpAndSettle();
     final field = find.byType(TextFormField);
     await tester.enterText(field, '121');
-    await tester.tap(find.text('Submit'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Invalid quantity'), findsOneWidget);
+    expect(find.text('Not enough stock'), findsOneWidget);
     await tester.enterText(field, '2');
-    await tester.tap(find.text('Submit'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
+    await tester.tap(find.text('Request order'));
+    await tester.pumpAndSettle();
+    expect(find.text('USD 4.80'), findsOneWidget);
+    await tester.tap(find.text('Submit request'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('created'), findsOneWidget);
   });
-  testWidgets('FarmZ demo shell renders and switches roles', (
+  testWidgets('Kaksekar demo shell renders and switches roles', (
     WidgetTester tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const FarmZApp());
+    await tester.pumpAndSettle();
     expect(find.byType(CupertinoTabBar), findsOneWidget);
-    expect(find.text('ទីផ្សារ'), findsWidgets);
+    expect(find.text('ស្វែងរក'), findsOneWidget);
+    await tester.tap(find.text('ស្វែងរក'));
+    await tester.pumpAndSettle();
     expect(find.text('បន្លែសរីរាង្គ'), findsOneWidget);
     await tester.tap(
       find.byTooltip(
@@ -428,8 +470,16 @@ void main() {
       expect(find.byType(BottomSheet), findsOneWidget);
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
-      expect(find.text('Market'), findsWidgets);
+      expect(find.text('Explore'), findsOneWidget);
+      await tester.tap(find.text('Explore'));
+      await tester.pumpAndSettle();
       expect(find.text('Organic vegetables'), findsOneWidget);
+      await tester.tap(find.text('Fruit'));
+      await tester.pumpAndSettle();
+      expect(find.text('Golden mangoes'), findsOneWidget);
+      expect(find.text('Organic vegetables'), findsNothing);
+      await tester.tap(find.text('All produce'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'tomatoes');
       await tester.pumpAndSettle();
       expect(find.text('Fresh tomatoes'), findsOneWidget);
@@ -438,27 +488,87 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(const FarmZApp());
       await tester.pumpAndSettle();
-      expect(find.text('Market'), findsWidgets);
+      expect(find.text('Explore'), findsOneWidget);
     },
   );
+
+  testWidgets('First launch shows onboarding and remembers completion', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({'farmz.language': 'en'});
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const FarmZApp());
+    await tester.pumpAndSettle();
+    expect(find.text('GROWN CLOSE TO HOME'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to Kaksekar'), findsOneWidget);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fresh from local farms'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meet your local growers'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Know what you’ll pay'), findsOneWidget);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a demo account'), findsOneWidget);
+    await tester.tap(find.text('Farmer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Farmer dashboard'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const FarmZApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Explore'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('LIVE sign-in switches between Khmer and English', (
     tester,
   ) async {
+    final client = ApiClient(
+      config: const AppConfig(
+        mode: AppMode.live,
+        baseUrl: 'https://api.example.test/api/v1',
+      ),
+    );
+    client.dio.httpClientAdapter = _MockAdapter();
+    addTearDown(() => client.dio.close(force: true));
     await tester.pumpWidget(
-      const FarmZApp(
-        config: AppConfig(
+      FarmZApp(
+        config: const AppConfig(
           mode: AppMode.live,
           baseUrl: 'https://api.example.test/api/v1',
         ),
+        apiClient: client,
+      ),
+    );
+    await tester.pumpAndSettle();
+    // LIVE opens directly into public Guest Mode without forcing sign-in.
+    expect(find.text('ចូលគណនី'), findsOneWidget);
+    await tester.tap(find.text('ចូលគណនី'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('ចូលគណនី'),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('ចូលគណនីរបស់អ្នក'), findsOneWidget);
-    await tester.tap(find.byTooltip('ភាសា'));
+    await tester.tap(find.text('ភាសា'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(find.text('Sign in to your account'), findsOneWidget);
-    await tester.tap(find.byTooltip('Language'));
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FarmLocale.khmer.label));
     await tester.pumpAndSettle();
     expect(find.text('ចូលគណនីរបស់អ្នក'), findsOneWidget);
   });
@@ -475,6 +585,7 @@ void main() {
     );
     final adapter = _MockAdapter(
       responses: {
+        '/profiles/farmer': (200, '{}'),
         '/auth/register': (
           201,
           '{"role":"FARMER","accessToken":"access","refreshToken":"refresh"}',
@@ -493,15 +604,16 @@ void main() {
         child: MaterialApp(
           home: LiveLoginPage(
             auth: AuthRepository(client, tokens),
+            profiles: ProfileRepository(client),
             onAuthenticated: (role) => authenticatedRole = role,
           ),
         ),
       ),
     );
-    await tester.tap(find.text('Register'));
+    await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
     final fields = find.byType(TextField);
-    final submit = find.text('Create account');
+    final submit = find.text('Continue');
     expect(
       tester.widget<TextField>(fields.first).decoration?.labelText,
       'Full name',
@@ -513,7 +625,7 @@ void main() {
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
-    expect(find.text('Enter your full name.'), findsOneWidget);
+    expect(find.text('Unable to continue'), findsOneWidget);
     expect(adapter.requests, isEmpty);
     await tester.enterText(fields.at(0), 'Dara Sok');
     await tester.pumpAndSettle();
@@ -527,13 +639,12 @@ void main() {
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
-    expect(find.text('Choose Buyer or Farmer to continue.'), findsOneWidget);
+    expect(find.text('How will you use Kaksekar?'), findsOneWidget);
     expect(adapter.requests, isEmpty);
-    await tester.ensureVisible(find.text('Farmer'));
-    await tester.tap(find.text('Farmer'));
+    await tester.tap(find.text('I’m a farmer'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
+    await tester.enterText(find.byType(TextField).first, 'Dara Farm');
+    await tester.tap(find.text('Set up farm profile'));
     await tester.pumpAndSettle();
     expect(adapter.requests, ['POST /auth/register']);
     expect(adapter.lastRequestData, {
@@ -541,6 +652,16 @@ void main() {
       'password': 'example-password',
       'role': 'FARMER',
       'fullName': 'Dara Sok',
+    });
+    expect(authenticatedRole, isNull);
+    expect(find.text('Set up your farm'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Kandal');
+    await tester.tap(find.text('Save and open dashboard'));
+    await tester.pumpAndSettle();
+    expect(adapter.requests, ['POST /auth/register', 'PUT /profiles/farmer']);
+    expect(adapter.lastRequestData, {
+      'farmName': 'Dara Farm',
+      'location': 'Kandal',
     });
     expect(authenticatedRole, 'FARMER');
   });
@@ -594,7 +715,15 @@ void main() {
       find.text('Some dashboard data could not be loaded.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('View orders'));
+    final viewOrders = find.text('View orders');
+    await tester.scrollUntilVisible(
+      viewOrders,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(viewOrders);
+    await tester.pumpAndSettle();
+    await tester.tap(viewOrders);
     expect(openedOrders, isTrue);
   });
 

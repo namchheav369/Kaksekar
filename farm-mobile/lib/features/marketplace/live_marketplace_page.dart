@@ -1,31 +1,52 @@
+import 'produce_filters.dart';
+import 'public_farmer_profile_page.dart';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../shared/widgets/product_card.dart';
 import '../../shared/widgets/farmz_brand.dart';
-import 'order_quantity_dialog.dart';
+import '../../shared/widgets/role_widgets.dart';
+
 import '../../data/repositories/marketplace_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../data/repositories/profile_repository.dart';
+
+typedef _CatalogCategory = ({String value, String labelEn, String labelKm});
 
 class LiveMarketplacePage extends StatefulWidget {
   const LiveMarketplacePage({
     super.key,
     required this.marketplace,
     required this.orders,
+    this.profiles,
     this.acceptedOrders = 0,
     this.onOrders,
+    this.onExplore,
+    this.displayName,
+    this.onRequireBuyerAuth,
   });
   final MarketplaceRepository marketplace;
   final OrderRepository orders;
+  final ProfileRepository? profiles;
   final int acceptedOrders;
   final VoidCallback? onOrders;
+  final VoidCallback? onExplore;
+  final String? displayName;
+  final Future<bool> Function()? onRequireBuyerAuth;
 
   @override
   State<LiveMarketplacePage> createState() => _LiveMarketplacePageState();
 }
 
 class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
+  static const _fallbackCategories = <_CatalogCategory>[
+    (value: 'Vegetables', labelEn: 'Vegetables', labelKm: 'បន្លែ'),
+    (value: 'Fruit', labelEn: 'Fruit', labelKm: 'ផ្លែឈើ'),
+    (value: 'Rice', labelEn: 'Rice', labelKm: 'អង្ករ'),
+  ];
+
   final _search = TextEditingController();
   bool _loading = true;
   bool _hasMore = false;
@@ -34,14 +55,40 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
   int _loadVersion = 0;
   String _query = '';
   String? _category;
-  bool _availableOnly = false;
+  ProduceFilters _filters = const ProduceFilters();
   String? _error;
   List<Map<String, dynamic>> _items = [];
+  List<_CatalogCategory> _categories = _fallbackCategories;
 
   @override
   void initState() {
     super.initState();
+    _loadCategories();
     _load();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final response = await widget.marketplace.categories();
+      final data = response.data;
+      if (data is! List || !mounted) return;
+      final parsed = <_CatalogCategory>[];
+      for (final raw in data.whereType<Map>()) {
+        final nameEn = raw['nameEn']?.toString().trim() ?? '';
+        final nameKm = raw['nameKm']?.toString().trim() ?? '';
+        if (nameEn.isEmpty) continue;
+        parsed.add((
+          value: nameEn,
+          labelEn: nameEn,
+          labelKm: nameKm.isEmpty ? nameEn : nameKm,
+        ));
+      }
+      if (parsed.isNotEmpty) {
+        setState(() => _categories = parsed);
+      }
+    } catch (_) {
+      // Keep default fallback categories when catalog endpoint is unavailable.
+    }
   }
 
   @override
@@ -67,7 +114,11 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
       final response = await widget.marketplace.browse(
         query: _query,
         category: _category,
-        availableOnly: _availableOnly,
+        availableOnly: _filters.availableOnly,
+        minPrice: _filters.minPrice,
+        maxPrice: _filters.maxPrice,
+        minQty: _filters.minQty,
+        sort: _filters.sort,
         page: page,
       );
       final data = response.data;
@@ -101,172 +152,319 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
     }
   }
 
+  Future<void> _openFilters() async {
+    final filters = await showModalBottomSheet<ProduceFilters>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => ProduceFilterSheet(initial: _filters),
+    );
+    if (!mounted || filters == null) return;
+    _filters = filters;
+    await _load();
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            context.tr('What’s fresh this week'),
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _search,
-            onSubmitted: (_) => _load(),
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: context.tr('Search listings'),
-              prefixIcon: IconButton(
-                tooltip: context.tr('Search listings'),
-                icon: const Icon(Icons.search),
-                onPressed: _load,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isKhmer = Localizations.localeOf(context).languageCode == 'km';
+    return Scaffold(
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await Future.wait([_loadCategories(), _load()]);
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          children: [
+            FarmZHeading(
+              widget.onExplore == null
+                  ? context.tr('Explore produce')
+                  : widget.displayName == null
+                  ? context.tr('Fresh from local farms')
+                  : context.tr('Welcome, {name}', {
+                      'name': widget.displayName!,
+                    }),
+              context.tr(
+                widget.onExplore == null
+                    ? 'Find fresh produce near you.'
+                    : 'Shop seasonal Cambodian produce.',
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              spacing: 8,
-              children: [
-                for (final category in <String?>[
-                  null,
-                  'Fruit',
-                  'Rice',
-                  'Vegetables',
-                ])
-                  ChoiceChip(
-                    label: Text(context.tr(category ?? 'All')),
-                    selected: _category == category,
-                    showCheckmark: false,
-                    onSelected: (selected) {
-                      if (!selected) return;
-                      _category = category;
+            const SizedBox(height: 16),
+            if (widget.onExplore case final explore?) ...[
+              ProduceSearchTile(
+                title: context.tr('Search fresh produce'),
+                detail: context.tr('Tomatoes, greens, mangoes…'),
+                onTap: explore,
+              ),
+              const SizedBox(height: 14),
+              FarmZMarketBanner(onExplore: explore),
+              const SizedBox(height: 18),
+              RoleSectionHeading(
+                context.tr('Shop by category'),
+                action: context.tr('View all'),
+                onTap: explore,
+              ),
+            ] else
+              TextField(
+                controller: _search,
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _load(),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: context.tr('Search listings'),
+                  prefixIcon: IconButton(
+                    tooltip: context.tr('Search listings'),
+                    icon: const Icon(Icons.search_rounded),
+                    onPressed: _load,
+                  ),
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_search.text.isNotEmpty)
+                        IconButton(
+                          tooltip: context.tr('Close'),
+                          onPressed: () {
+                            _search.clear();
+                            _load();
+                          },
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        ),
+                      IconButton(
+                        tooltip: context.tr('Filter produce'),
+                        onPressed: _openFilters,
+                        icon: Badge(
+                          isLabelVisible: _filters.hasActive,
+                          backgroundColor: theme.colorScheme.primary,
+                          child: Icon(
+                            Icons.tune_rounded,
+                            color: _filters.hasActive
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 12),
+            RoleChoices(
+              scrollable: _categories.length > 3,
+              items: [
+                if (widget.onExplore == null)
+                  (
+                    label: context.tr('All produce'),
+                    selected: _category == null,
+                    onTap: () {
+                      _category = null;
                       _load();
                     },
                   ),
-                FilterChip(
-                  label: Text(context.tr('In stock')),
-                  selected: _availableOnly,
-                  onSelected: (selected) {
-                    _availableOnly = selected;
-                    _load();
-                  },
-                ),
+                for (final category in _categories)
+                  (
+                    label: isKhmer ? category.labelKm : category.labelEn,
+                    selected: _category == category.value,
+                    onTap: () {
+                      _category = _category == category.value
+                          ? null
+                          : category.value;
+                      _load();
+                    },
+                  ),
               ],
             ),
-          ),
-          if (widget.acceptedOrders > 0 && widget.onOrders != null) ...[
+            if (widget.acceptedOrders > 0 && widget.onOrders != null) ...[
+              const SizedBox(height: 14),
+              Material(
+                color: FarmZCover.background,
+                borderRadius: BorderRadius.circular(16),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  onTap: widget.onOrders,
+                  textColor: FarmZCover.foreground,
+                  iconColor: FarmZCover.foreground,
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.local_shipping_outlined,
+                      size: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                  title: Text(
+                    context.tr('Review accepted orders'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.tr('Accepted orders: {count}', {
+                      'count': widget.acceptedOrders,
+                    }),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: FarmZCover.foreground,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                ),
+              ),
+            ],
+            const SizedBox(height: 18),
+            RoleSectionHeading(
+              context.tr(
+                widget.onExplore == null ? 'Fresh produce' : 'Fresh picks',
+              ),
+              action: context.tr(
+                widget.onExplore == null ? 'Sort' : 'View all',
+              ),
+              onTap: widget.onExplore ?? _openFilters,
+            ),
             const SizedBox(height: 12),
-            Material(
-              color: FarmZCover.background,
-              borderRadius: BorderRadius.circular(14),
-              child: ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+            if (_loading && _items.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 48),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_error != null && _items.isEmpty)
+              FarmZEmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: context.tr(_error!),
+                action: OutlinedButton(
+                  onPressed: _load,
+                  child: Text(context.tr('Retry')),
                 ),
-                onTap: widget.onOrders,
-                textColor: FarmZCover.foreground,
-                iconColor: FarmZCover.foreground,
-                leading: const Icon(Icons.local_shipping_outlined),
-                title: Text(context.tr('Review accepted orders')),
-                subtitle: Text(
-                  context.tr('Accepted orders: {count}', {
-                    'count': widget.acceptedOrders,
-                  }),
+              )
+            else if (_items.isEmpty)
+              FarmZEmptyState(
+                icon: Icons.search_off_rounded,
+                title: context.tr('No listings found.'),
+                subtitle: context.tr(
+                  'Try a broader search or clear your filters.',
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                action:
+                    _query.isNotEmpty || _category != null || _filters.hasActive
+                    ? OutlinedButton(
+                        onPressed: () {
+                          _search.clear();
+                          _category = null;
+                          _filters = const ProduceFilters();
+                          _load();
+                        },
+                        child: Text(context.tr('Reset filters')),
+                      )
+                    : null,
+              )
+            else ...[
+              ProduceGrid(
+                count: _items.length,
+                itemBuilder: (context, index) {
+                  final item = _items[index];
+                  final id = (item['id'] ?? item['listingId'] ?? '').toString();
+                  final name =
+                      (item['title'] ??
+                              item['name'] ??
+                              item['productName'] ??
+                              context.tr('Listing'))
+                          .toString();
+                  final image =
+                      item['imageUrl'] ?? item['image'] ?? item['thumbnailUrl'];
+                  final quantity = item['quantity'] ?? item['availableQty'];
+                  final unit = item['unit'] ?? '';
+                  final available = double.tryParse('$quantity') ?? 0;
+                  final farmerId = item['farmerId']?.toString();
+                  final farmerName = (item['farmerName'] ?? item['farmName'])
+                      ?.toString();
+                  final location = item['location']?.toString();
+                  return ListingCard(
+                    title: name,
+                    farmer: farmerName,
+                    location: location,
+                    detail: [item['category'], location]
+                        .whereType<String>()
+                        .where((part) => part.isNotEmpty)
+                        .join(' · '),
+                    price: [
+                      "${item['price'] ?? '—'} ${item['currency'] ?? ''}"
+                          .trim(),
+                      if ('$unit'.isNotEmpty) '$unit',
+                    ].join(' / '),
+                    stock: context.tr('Stock: {quantity}', {
+                      'quantity': '${quantity ?? '—'} $unit'.trim(),
+                    }),
+                    imageUrl: image is String ? image : null,
+                    actionLabel: context.tr('Order'),
+                    showAction: false,
+                    available: available,
+                    unit: '$unit',
+                    unitPrice: double.tryParse("${item['price']}"),
+                    currency: "${item['currency'] ?? ''}",
+                    description: item['description']?.toString(),
+                    onFarmerTap:
+                        farmerId != null &&
+                            farmerId.isNotEmpty &&
+                            widget.profiles != null
+                        ? () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => PublicFarmerProfilePage(
+                                farmerId: farmerId,
+                                profiles: widget.profiles!,
+                                initialName: farmerName,
+                                initialLocation: location,
+                                onRequireAuth: widget.onRequireBuyerAuth,
+                                onRequestOrder: _request,
+                              ),
+                            ),
+                          )
+                        : null,
+                    onRequireAuth: widget.onRequireBuyerAuth,
+                    onAction: id.isEmpty || available < 0.01 || _requesting
+                        ? null
+                        : (amount) => _request(id, amount),
+                  );
+                },
               ),
-            ),
-          ],
-          const SizedBox(height: 20),
-          Text(
-            context.tr('Products: {count}', {'count': _items.length}),
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          if (_loading && _items.isEmpty)
-            const Center(child: CircularProgressIndicator())
-          else if (_error != null && _items.isEmpty) ...[
-            Text(context.tr(_error!)),
-            OutlinedButton(onPressed: _load, child: Text(context.tr('Retry'))),
-          ] else if (_items.isEmpty)
-            Text(context.tr('No listings found.'))
-          else ...[
-            ProduceGrid(
-              count: _items.length,
-              itemBuilder: (context, index) {
-                final item = _items[index];
-                final id = (item['id'] ?? item['listingId'] ?? '').toString();
-                final name =
-                    (item['title'] ??
-                            item['name'] ??
-                            item['productName'] ??
-                            context.tr('Listing'))
-                        .toString();
-                final image =
-                    item['imageUrl'] ?? item['image'] ?? item['thumbnailUrl'];
-                final quantity = item['quantity'] ?? item['availableQty'];
-                final unit = item['unit'] ?? '';
-                final available = double.tryParse('$quantity') ?? 0;
-                return ListingCard(
-                  title: name,
-                  detail:
-                      [
-                            item['farmerName'] ?? item['farmerEmail'],
-                            item['location'],
-                          ]
-                          .whereType<String>()
-                          .where((part) => part.isNotEmpty)
-                          .join(' · '),
-                  price: [
-                    "${item['price'] ?? '—'} ${item['currency'] ?? ''}".trim(),
-                    if ('$unit'.isNotEmpty) '$unit',
-                  ].join(' / '),
-                  stock: context.tr('Stock: {quantity}', {
-                    'quantity': '${quantity ?? '—'} $unit'.trim(),
-                  }),
-                  imageUrl: image is String ? image : null,
-                  actionLabel: context.tr('Order'),
-                  showAction: false,
-                  onAction: id.isEmpty || available <= 0 || _requesting
-                      ? null
-                      : () => _request(id, name, available, '$unit'),
-                );
-              },
-            ),
-            if (_hasMore) ...[
-              const SizedBox(height: 12),
-              if (_error != null) Text(context.tr(_error!)),
-              OutlinedButton(
-                onPressed: _loading ? null : () => _load(more: true),
-                child: Text(context.tr(_error == null ? 'Load more' : 'Retry')),
-              ),
-              if (_loading) const LinearProgressIndicator(),
+              if (_hasMore) ...[
+                const SizedBox(height: 16),
+                if (_error != null) ...[
+                  FarmZNoticeCard(
+                    icon: Icons.error_outline_rounded,
+                    body: context.tr(_error!),
+                    tone: FarmZTone.danger,
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                OutlinedButton(
+                  onPressed: _loading ? null : () => _load(more: true),
+                  child: Text(
+                    context.tr(_error == null ? 'Load more' : 'Retry'),
+                  ),
+                ),
+                if (_loading) ...[
+                  const SizedBox(height: 10),
+                  const LinearProgressIndicator(),
+                ],
+              ],
             ],
           ],
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
-  Future<void> _request(
-    String id,
-    String name,
-    double stock,
-    String unit,
-  ) async {
-    if (_requesting) return;
+  Future<void> _request(String id, double amount) async {
+    if (_requesting || !mounted) return;
     setState(() => _requesting = true);
     try {
-      final amount = await showOrderQuantityDialog(context, name, unit, stock);
-      if (amount == null || !mounted) return;
       await widget.orders.create(id, amount);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

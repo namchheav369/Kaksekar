@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/widgets/produce_review.dart';
+
 import '../../core/l10n/farm_language.dart';
 import '../../data/repositories/marketplace_repository.dart';
 import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/role_widgets.dart';
+import '../../shared/widgets/entry_widgets.dart';
 
 enum _ListingAction { edit, close }
 
@@ -14,6 +18,7 @@ class LiveListingsPage extends StatefulWidget {
 }
 
 class _LiveListingsPageState extends State<LiveListingsPage> {
+  String? _filter;
   bool busy = true;
   String? error;
   List<Map<String, dynamic>> listings = [];
@@ -53,83 +58,124 @@ class _LiveListingsPageState extends State<LiveListingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final visible = listings.where((listing) {
+      final status = '${listing['status']}'.toUpperCase();
+      final stock = double.tryParse(
+        '${listing['availableQty'] ?? listing['quantity']}',
+      );
+      return switch (_filter) {
+        'ACTIVE' => status == 'ACTIVE' && (stock == null || stock > 0),
+        'OUT_OF_STOCK' =>
+          status == 'OUT_OF_STOCK' || (status == 'ACTIVE' && stock == 0),
+        'CLOSED' => status == 'CLOSED',
+        _ => true,
+      };
+    }).toList();
     final theme = Theme.of(context);
-    return RefreshIndicator(
-      onRefresh: load,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-            sliver: SliverToBoxAdapter(
-              child: FarmZCover(
-                photo: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.inventory_2_outlined, color: Colors.white),
-                    const SizedBox(height: 12),
-                    Text(
-                      context.tr('My listings'),
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(context.tr('Manage the produce you sell on FarmZ.')),
-                  ],
+    return Scaffold(
+      bottomNavigationBar: busy || error != null
+          ? null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                border: Border(
+                  top: BorderSide(color: theme.colorScheme.outlineVariant),
                 ),
+              ),
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                minimum: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                child: _addButton(context),
               ),
             ),
-          ),
-          if (busy)
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (error case final message?)
-            SliverToBoxAdapter(
-              child: _ListingsNotice(
-                icon: Icons.cloud_off_outlined,
-                title: context.tr(message),
-                action: OutlinedButton(
-                  onPressed: load,
-                  child: Text(context.tr('Retry')),
-                ),
-              ),
-            )
-          else if (listings.isEmpty)
-            SliverToBoxAdapter(
-              child: _ListingsNotice(
-                icon: Icons.eco_outlined,
-                title: context.tr('No listings yet'),
-                detail: context.tr(
-                  'Add your first product so buyers can find it.',
-                ),
-                action: _addButton(context),
-              ),
-            )
-          else
+      body: RefreshIndicator(
+        onRefresh: load,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              sliver: SliverList.builder(
-                itemCount: listings.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: _addButton(context),
-                      ),
-                    );
-                  }
-                  return _listingCard(listings[index - 1]);
-                },
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              sliver: SliverToBoxAdapter(
+                child: FarmZHeading(
+                  context.tr('My produce'),
+                  context.tr('Manage the produce you sell on Kaksekar.'),
+                ),
               ),
             ),
-        ],
+            if (listings.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      RoleChoices(
+                        items: [
+                          for (final (value, label) in <(String?, String)>[
+                            (null, 'All'),
+                            ('ACTIVE', 'Active'),
+                            ('OUT_OF_STOCK', 'Out of stock'),
+                          ])
+                            (
+                              label: context.tr(label),
+                              selected: _filter == value,
+                              onTap: () => setState(() => _filter = value),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      EntryOption(
+                        icon: Icons.archive_outlined,
+                        selected: _filter == 'CLOSED',
+                        title: context.tr('Closed listings'),
+                        subtitle: context.tr('Past harvests'),
+                        onTap: () => setState(
+                          () => _filter = _filter == 'CLOSED' ? null : 'CLOSED',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (busy)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (error case final message?)
+              SliverToBoxAdapter(
+                child: _ListingsNotice(
+                  icon: Icons.cloud_off_outlined,
+                  title: context.tr(message),
+                  action: OutlinedButton(
+                    onPressed: load,
+                    child: Text(context.tr('Retry')),
+                  ),
+                ),
+              )
+            else if (visible.isEmpty)
+              SliverToBoxAdapter(
+                child: _ListingsNotice(
+                  icon: Icons.eco_outlined,
+                  title: context.tr(
+                    listings.isEmpty ? 'No listings yet' : 'No listings found.',
+                  ),
+                  detail: context.tr(
+                    'Add your first product so buyers can find it.',
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                sliver: SliverList.builder(
+                  itemCount: visible.length,
+                  itemBuilder: (context, index) => _listingCard(visible[index]),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -149,61 +195,76 @@ class _LiveListingsPageState extends State<LiveListingsPage> {
     final stock =
         "${listing['availableQty'] ?? listing['quantity'] ?? '—'} ${listing['unit'] ?? ''}"
             .trim();
+    final image = listing['imageUrl'] ?? listing['thumbnailUrl'];
+    final placeholder = ColoredBox(
+      color: theme.colorScheme.primaryContainer,
+      child: Icon(Icons.eco_outlined, color: theme.colorScheme.primary),
+    );
+    final titleText =
+        '${listing['title'] ?? listing['name'] ?? context.tr('Listing')}';
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: ListTile(
+        minTileHeight: 72,
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8),
+        leading: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox.square(
+            dimension: 52,
+            child: image is String && image.isNotEmpty
+                ? Image.network(
+                    image,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, _, _) => placeholder,
+                  )
+                : placeholder,
+          ),
+        ),
+        title: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: theme.colorScheme.primaryContainer,
-              foregroundColor: theme.colorScheme.primary,
-              child: const Icon(Icons.eco_outlined),
-            ),
-            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${listing['title'] ?? listing['name'] ?? context.tr('Listing')}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 4,
-                    children: [
-                      Text(
-                        price,
-                        style: TextStyle(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        context.tr('Stock: {quantity}', {'quantity': stock}),
-                      ),
-                    ],
-                  ),
-                  if (status.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    FarmZStatusLabel(context.statusLabel(status)),
-                  ],
-                ],
+              child: Text(
+                titleText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium,
               ),
             ),
-            if (id.isNotEmpty)
-              IconButton(
-                tooltip: context.tr('Listing actions'),
-                icon: const Icon(Icons.more_horiz),
-                onPressed: () => _showListingActions(listing, id),
+            if (status.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              FarmZStatusLabel(
+                context.statusLabel(status),
+                tone: farmZToneForStatus(status),
+                compact: true,
               ),
+            ],
           ],
         ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            [
+              if (listing['category'] case final String category
+                  when category.isNotEmpty)
+                context.tr(category),
+              price,
+              stock,
+            ].join(' · '),
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+        trailing: id.isEmpty
+            ? null
+            : IconButton(
+                tooltip: context.tr('Listing actions'),
+                icon: Icon(
+                  Icons.more_horiz_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                onPressed: () => _showListingActions(listing, id),
+              ),
+        onTap: id.isEmpty ? null : () => _showListingActions(listing, id),
       ),
     );
   }
@@ -269,7 +330,7 @@ class _LiveListingsPageState extends State<LiveListingsPage> {
 
   Future<void> _edit({Map<String, dynamic>? initial, String? id}) async {
     final result = await Navigator.of(context).push<Map<String, dynamic>>(
-      MaterialPageRoute(builder: (_) => _ListingEditor(initial: initial)),
+      MaterialPageRoute(builder: (_) => ListingEditor(initial: initial)),
     );
     if (result == null || !mounted) return;
     try {
@@ -306,14 +367,14 @@ class _ListingsNotice extends StatelessWidget {
   const _ListingsNotice({
     required this.icon,
     required this.title,
-    required this.action,
+    this.action,
     this.detail,
   });
 
   final IconData icon;
   final String title;
   final String? detail;
-  final Widget action;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -348,8 +409,10 @@ class _ListingsNotice extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
-              action,
+              if (action case final button?) ...[
+                const SizedBox(height: 20),
+                button,
+              ],
             ],
           ),
         ),
@@ -358,16 +421,17 @@ class _ListingsNotice extends StatelessWidget {
   }
 }
 
-class _ListingEditor extends StatefulWidget {
-  const _ListingEditor({required this.initial});
+class ListingEditor extends StatefulWidget {
+  const ListingEditor({super.key, required this.initial, this.demo = false});
+  final bool demo;
 
   final Map<String, dynamic>? initial;
 
   @override
-  State<_ListingEditor> createState() => _ListingEditorState();
+  State<ListingEditor> createState() => _ListingEditorState();
 }
 
-class _ListingEditorState extends State<_ListingEditor> {
+class _ListingEditorState extends State<ListingEditor> {
   final _form = GlobalKey<FormState>();
   late var _title =
       "${widget.initial?['title'] ?? widget.initial?['name'] ?? ''}";
@@ -390,62 +454,92 @@ class _ListingEditorState extends State<_ListingEditor> {
           child: Form(
             key: _form,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
                 Text(
                   context.tr('Product details'),
                   style: theme.textTheme.titleMedium,
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  initialValue: _title,
-                  maxLength: 200,
-                  decoration: InputDecoration(
-                    labelText: context.tr('Product title'),
-                    prefixIcon: const Icon(Icons.eco_outlined),
+                const SizedBox(height: 10),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: TextFormField(
+                      initialValue: _title,
+                      maxLength: 200,
+                      decoration: InputDecoration(
+                        labelText: context.tr('Product title'),
+                        prefixIcon: const Icon(Icons.eco_outlined),
+                        counterText: '',
+                      ),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? context.tr('Enter a name')
+                          : null,
+                      onSaved: (value) => _title = value!.trim(),
+                    ),
                   ),
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? context.tr('Enter a name')
-                      : null,
-                  onSaved: (value) => _title = value!.trim(),
                 ),
                 const SizedBox(height: 20),
                 Text(
                   context.tr('Price and stock'),
                   style: theme.textTheme.titleMedium,
                 ),
-                const SizedBox(height: 12),
-                if (creating)
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final currency in const ['USD', 'KHR'])
-                        ChoiceChip(
-                          label: Text(currency),
-                          selected: currency == _currency,
-                          onSelected: (_) =>
-                              setState(() => _currency = currency),
+                const SizedBox(height: 10),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (creating && !widget.demo) ...[
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final currency in const ['USD', 'KHR'])
+                                ChoiceChip(
+                                  label: Text(currency),
+                                  selected: currency == _currency,
+                                  onSelected: (_) =>
+                                      setState(() => _currency = currency),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                        ],
+                        _numberField(
+                          'Price ({currency})',
+                          _price,
+                          (value) => _price = value,
                         ),
-                    ],
+                        const SizedBox(height: 12),
+                        _numberField(
+                          'Available quantity',
+                          _quantity,
+                          (value) => _quantity = value,
+                        ),
+                      ],
+                    ),
                   ),
-                if (creating) const SizedBox(height: 12),
-                _numberField(
-                  'Price ({currency})',
-                  _price,
-                  (value) => _price = value,
-                ),
-                const SizedBox(height: 12),
-                _numberField(
-                  'Available quantity',
-                  _quantity,
-                  (value) => _quantity = value,
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed: () {
+                  onPressed: () async {
                     final form = _form.currentState!;
                     if (!form.validate()) return;
                     form.save();
+                    final approved = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProduceReview(
+                          title: _title,
+                          price: '$_currency $_price',
+                          quantity: _quantity,
+                          editing: !creating,
+                        ),
+                      ),
+                    );
+                    if (!context.mounted || approved != true) return;
                     Navigator.pop(context, {
                       'title': _title,
                       'availableQty': double.parse(_quantity),
@@ -453,9 +547,7 @@ class _ListingEditorState extends State<_ListingEditor> {
                       'currency': _currency,
                     });
                   },
-                  child: Text(
-                    context.tr(creating ? 'Publish listing' : 'Save'),
-                  ),
+                  child: Text(context.tr('Preview listing')),
                 ),
               ],
             ),

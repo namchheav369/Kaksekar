@@ -35,6 +35,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     List<Product> findByFarmerId(UUID farmerId);
 
+    List<Product> findByFarmerIdAndStatusOrderByCreatedAtDesc(UUID farmerId, String status);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id=:id")
     Optional<Product> findByIdForUpdate(@Param("id") UUID id);
