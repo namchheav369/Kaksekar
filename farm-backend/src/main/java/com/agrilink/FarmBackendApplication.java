@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @io.swagger.v3.oas.annotations.OpenAPIDefinition(
         info =
                 @io.swagger.v3.oas.annotations.info.Info(
-                        title = "FarmZ API",
+                        title = "Kaksekar API",
                         description =
                                 "Agricultural Marketplace & Digital Payment Platform. Simulated"
                                         + " payments are TEST only."))

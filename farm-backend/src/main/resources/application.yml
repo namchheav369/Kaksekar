@@ -12,7 +12,7 @@ spring:
   banner:
     location: classpath:templates/banner.txt
   application:
-    name: farmz-api
+    name: kaksekar-api
   datasource:
     url: ${SUPABASE_DB_URL:${DATABASE_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:agrilink}}}
     username: ${SUPABASE_DB_USERNAME:${POSTGRES_USER:agrilink_app}}

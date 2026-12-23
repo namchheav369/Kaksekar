@@ -278,3 +278,8 @@
 - [ ] Mobile `flutter analyze --no-pub` reported 43 pre-existing Flutter 3.47.0-pre SDK import/localization deprecation notices; zero warnings or errors.
 - [x] Admin `npm run lint` and `npm run build` passed.
 - [ ] PostgreSQL setup and native Android/iOS builds remain with the owner.
+
+## Kaksekar app rename (2026-12-23)
+
+- [x] Maven verify passed 5 H2 tests. Admin lint and build passed. Flutter test --no-pub passed 26 tests.
+- [ ] Flutter analyze --no-pub exited 1 with 43 findings. Native desktop and iOS builds were not run.
