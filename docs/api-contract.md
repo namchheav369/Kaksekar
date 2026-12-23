@@ -1,4 +1,4 @@
-# FarmZ API contract
+# Kaksekar API contract
 
 Order list and detail responses include `paymentStatus`. It becomes `PENDING` after mutual confirmation, then reflects the stored TEST payment record. The simulator derives trusted evidence from the order-generated instructions.
 

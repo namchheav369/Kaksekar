@@ -7,7 +7,7 @@ import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/payment_dashboard_repository.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../shared/widgets/common_widgets.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/entry_widgets.dart';
 import '../../shared/widgets/personal_details_fields.dart';
 import 'profile_widgets.dart';
@@ -153,13 +153,13 @@ class _LiveProfilePageState extends State<LiveProfilePage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         children: [
-          FarmZHeading(
+          KaksekarHeading(
             context.tr('My profile'),
             context.tr(widget.farmer ? 'Farmer account' : 'Buyer account'),
           ),
           const SizedBox(height: 12),
           if (user.isEmpty)
-            FarmZEmptyState(
+            KaksekarEmptyState(
               icon: Icons.cloud_off_outlined,
               title: context.tr('Could not load profile.'),
               action: OutlinedButton(
@@ -436,7 +436,7 @@ class _LiveProfilePageState extends State<LiveProfilePage> {
               ),
             ],
             children: [
-              FarmZHeading(
+              KaksekarHeading(
                 pageContext.tr('Change password'),
                 pageContext.tr(
                   'Use at least 8 characters for your new password.',

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 
 Future<(String, double)?> collectTestReport(
   BuildContext context,
@@ -83,17 +83,17 @@ Future<(String, double)?> collectTestReport(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      FarmZHeading(
+                      KaksekarHeading(
                         sheet.tr('Submit this TEST payment report?'),
                         '$order · $currency $entered · $ref',
                       ),
                       const SizedBox(height: 16),
-                      FarmZNoticeCard(
+                      KaksekarNoticeCard(
                         icon: Icons.science_outlined,
                         body: sheet.tr(
                           'Your report does not complete the order.',
                         ),
-                        tone: FarmZTone.warning,
+                        tone: KaksekarTone.warning,
                       ),
                       const SizedBox(height: 20),
                       FilledButton(
@@ -141,13 +141,13 @@ void showTestReceipt(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: [
-                    FarmZHeading(c.tr('TEST transaction receipt'), order),
+                    KaksekarHeading(c.tr('TEST transaction receipt'), order),
                     const SizedBox(height: 14),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: FarmZStatusLabel(
+                      child: KaksekarStatusLabel(
                         c.tr('TEST ONLY'),
-                        tone: FarmZTone.warning,
+                        tone: KaksekarTone.warning,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -197,12 +197,12 @@ void showTestReceipt(
                       ),
                     ),
                     const SizedBox(height: 16),
-                    FarmZNoticeCard(
+                    KaksekarNoticeCard(
                       icon: Icons.science_outlined,
                       body: c.tr(
                         'TEST only. This is not proof of a real payment.',
                       ),
-                      tone: FarmZTone.warning,
+                      tone: KaksekarTone.warning,
                     ),
                   ],
                 ),

@@ -31,7 +31,7 @@ public class SecurityConfig {
             HttpSecurity http,
             JwtAuthenticationFilter jwt,
             @Value(
-                            "${FARMZ_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8081,http://localhost:*,http://127.0.0.1:*}")
+                            "${KAKSEKAR_ALLOWED_ORIGINS:${FARMZ_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8081,http://localhost:*,http://127.0.0.1:*}}")
                     List<String> allowedOrigins)
             throws Exception {
         return http.csrf(c -> c.disable())

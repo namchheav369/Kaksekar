@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../core/demo/demo_store.dart';
-import 'farmz_brand.dart';
+import 'kaksekar_brand.dart';
 import 'produce_review.dart';
 import '../../features/marketplace/order_quantity_dialog.dart';
 
@@ -161,7 +161,7 @@ class ListingCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          FarmZBrand.name.toUpperCase(),
+                          KaksekarBrand.name.toUpperCase(),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.primary,
                             fontWeight: FontWeight.w700,
@@ -178,7 +178,7 @@ class ListingCard extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: [
-                      FarmZHeading(title, detail),
+                      KaksekarHeading(title, detail),
                       const SizedBox(height: 16),
                       GestureDetector(
                         onTap: hasPhoto ? openGallery : null,
@@ -269,11 +269,11 @@ class ListingCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              FarmZStatusLabel(
+                              KaksekarStatusLabel(
                                 stock,
                                 tone: available >= 0.01
-                                    ? FarmZTone.success
-                                    : FarmZTone.danger,
+                                    ? KaksekarTone.success
+                                    : KaksekarTone.danger,
                               ),
                             ],
                           ),
@@ -329,7 +329,7 @@ class ListingCard extends StatelessWidget {
                                             CrossAxisAlignment.stretch,
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          FarmZHeading(
+                                          KaksekarHeading(
                                             farmer!,
                                             location ?? detail,
                                           ),

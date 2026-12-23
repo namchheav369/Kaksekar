@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../shared/widgets/product_card.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/role_widgets.dart';
 
 import '../../data/repositories/marketplace_repository.dart';
@@ -178,7 +178,7 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
-            FarmZHeading(
+            KaksekarHeading(
               widget.onExplore == null
                   ? context.tr('Explore produce')
                   : widget.displayName == null
@@ -200,7 +200,7 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
                 onTap: explore,
               ),
               const SizedBox(height: 14),
-              FarmZMarketBanner(onExplore: explore),
+              KaksekarMarketBanner(onExplore: explore),
               const SizedBox(height: 18),
               RoleSectionHeading(
                 context.tr('Shop by category'),
@@ -279,15 +279,15 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
             if (widget.acceptedOrders > 0 && widget.onOrders != null) ...[
               const SizedBox(height: 14),
               Material(
-                color: FarmZCover.background,
+                color: KaksekarCover.background,
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                   onTap: widget.onOrders,
-                  textColor: FarmZCover.foreground,
-                  iconColor: FarmZCover.foreground,
+                  textColor: KaksekarCover.foreground,
+                  iconColor: KaksekarCover.foreground,
                   leading: Container(
                     width: 40,
                     height: 40,
@@ -312,7 +312,7 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
                       'count': widget.acceptedOrders,
                     }),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: FarmZCover.foreground,
+                      color: KaksekarCover.foreground,
                     ),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
@@ -336,7 +336,7 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (_error != null && _items.isEmpty)
-              FarmZEmptyState(
+              KaksekarEmptyState(
                 icon: Icons.cloud_off_outlined,
                 title: context.tr(_error!),
                 action: OutlinedButton(
@@ -345,7 +345,7 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
                 ),
               )
             else if (_items.isEmpty)
-              FarmZEmptyState(
+              KaksekarEmptyState(
                 icon: Icons.search_off_rounded,
                 title: context.tr('No listings found.'),
                 subtitle: context.tr(
@@ -436,10 +436,10 @@ class _LiveMarketplacePageState extends State<LiveMarketplacePage> {
               if (_hasMore) ...[
                 const SizedBox(height: 16),
                 if (_error != null) ...[
-                  FarmZNoticeCard(
+                  KaksekarNoticeCard(
                     icon: Icons.error_outline_rounded,
                     body: context.tr(_error!),
-                    tone: FarmZTone.danger,
+                    tone: KaksekarTone.danger,
                   ),
                   const SizedBox(height: 10),
                 ],

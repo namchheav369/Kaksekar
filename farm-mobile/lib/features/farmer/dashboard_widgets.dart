@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/l10n/farm_language.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/role_widgets.dart';
 
 class DashboardMetrics extends StatelessWidget {
@@ -51,7 +51,7 @@ class DashboardMetrics extends StatelessWidget {
                           metric.label,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: index == 0
-                                ? FarmZCover.background
+                                ? KaksekarCover.background
                                 : theme.colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                           ),
@@ -62,7 +62,7 @@ class DashboardMetrics extends StatelessWidget {
                             fontSize: 19,
                             color: index == 0
                                 ? theme.colorScheme.primary
-                                : FarmZCover.background,
+                                : KaksekarCover.background,
                           ),
                         ),
                         if (metric.detail != null)
@@ -115,9 +115,9 @@ class SampleSalesTrend extends StatelessWidget {
                   ),
                 ),
               ),
-              FarmZStatusLabel(
+              KaksekarStatusLabel(
                 context.tr('DEMO MODE • Sample data'),
-                tone: FarmZTone.warning,
+                tone: KaksekarTone.warning,
                 compact: true,
               ),
             ],

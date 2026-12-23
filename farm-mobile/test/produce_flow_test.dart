@@ -1,4 +1,4 @@
-import 'package:farm_mobile/shared/widgets/farmz_brand.dart';
+import 'package:farm_mobile/shared/widgets/kaksekar_brand.dart';
 import 'package:farm_mobile/shared/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:farm_mobile/features/orders/test_payment_views.dart';
@@ -66,7 +66,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: farmZTheme(),
+          theme: kaksekarTheme(),
           home: Scaffold(
             body: ListView(
               children: [

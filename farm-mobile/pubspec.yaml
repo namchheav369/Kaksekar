@@ -63,8 +63,8 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/farmz-mark.png
-    - assets/farmz-market-hero.jpg
+    - assets/kaksekar-mark.png
+    - assets/kaksekar-market-hero.jpg
     - assets/demo/
     - assets/figma/
   fonts:

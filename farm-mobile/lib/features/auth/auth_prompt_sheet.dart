@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/farm_language.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/profile_repository.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import 'live_login_page.dart';
 
 enum _AuthSheetChoice { signIn, register }
@@ -54,7 +54,7 @@ Future<String?> showAuthPromptSheet(
                 ),
               ),
               const SizedBox(height: 14),
-              FarmZHeading(sheetContext.tr(title), sheetContext.tr(subtitle)),
+              KaksekarHeading(sheetContext.tr(title), sheetContext.tr(subtitle)),
               const SizedBox(height: 20),
               if (preferRegister) ...[
                 FilledButton(

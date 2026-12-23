@@ -1,4 +1,4 @@
-# FarmZ deployment guide
+# Kaksekar deployment guide
 
 ## Backend
 
@@ -9,7 +9,7 @@ cd farm-backend
 mvn clean package
 ```
 
-Provide `DATABASE_URL`, database credentials, `JWT_SECRET` and `API_PORT` through the hosting environment. Set `FARMZ_ALLOWED_ORIGINS` to the deployed browser origins. Use the production Spring profile and HTTPS at the reverse proxy. [Database setup](DATABASE_SETUP.md)
+Provide `DATABASE_URL`, database credentials, `JWT_SECRET` and `API_PORT` through the hosting environment. Set `KAKSEKAR_ALLOWED_ORIGINS` to the deployed browser origins. Use the production Spring profile and HTTPS at the reverse proxy. [Database setup](DATABASE_SETUP.md)
 
 ## Admin
 

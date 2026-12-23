@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../core/demo/demo_store.dart';
-import 'farmz_brand.dart';
+import 'kaksekar_brand.dart';
 
 String orderStatus(BuildContext context, DemoOrderStatus s) => switch (s) {
   DemoOrderStatus.requested => context.tr('Awaiting acceptance'),
@@ -14,12 +14,12 @@ String orderStatus(BuildContext context, DemoOrderStatus s) => switch (s) {
   DemoOrderStatus.declined => context.tr('Declined'),
 };
 
-FarmZTone _demoStatusTone(DemoOrderStatus s) => switch (s) {
-  DemoOrderStatus.requested => FarmZTone.warning,
-  DemoOrderStatus.accepted => FarmZTone.info,
-  DemoOrderStatus.delivered || DemoOrderStatus.reported => FarmZTone.warning,
-  DemoOrderStatus.completed => FarmZTone.success,
-  DemoOrderStatus.cancelled || DemoOrderStatus.declined => FarmZTone.danger,
+KaksekarTone _demoStatusTone(DemoOrderStatus s) => switch (s) {
+  DemoOrderStatus.requested => KaksekarTone.warning,
+  DemoOrderStatus.accepted => KaksekarTone.info,
+  DemoOrderStatus.delivered || DemoOrderStatus.reported => KaksekarTone.warning,
+  DemoOrderStatus.completed => KaksekarTone.success,
+  DemoOrderStatus.cancelled || DemoOrderStatus.declined => KaksekarTone.danger,
 };
 
 class OrderCard extends StatelessWidget {
@@ -44,7 +44,7 @@ class OrderCard extends StatelessWidget {
             Row(
               children: [
                 Flexible(
-                  child: FarmZStatusLabel(
+                  child: KaksekarStatusLabel(
                     orderStatus(context, order.status),
                     tone: _demoStatusTone(order.status),
                     compact: true,

@@ -1,4 +1,4 @@
-# FarmZ API
+# Kaksekar API
 
 The source under `src/main/java/com/agrilink` is organized by feature. Start in the feature folder, then follow the role of the class.
 
@@ -25,7 +25,7 @@ To start the API with the configured Supabase connection, enter the database pas
 
 ```powershell
 $env:POSTGRES_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Supabase database password' -AsSecureString)).Password
-$env:JWT_SECRET = [Net.NetworkCredential]::new('', (Read-Host 'FarmZ JWT signing secret' -AsSecureString)).Password
+$env:JWT_SECRET = [Net.NetworkCredential]::new('', (Read-Host 'Kaksekar JWT signing secret' -AsSecureString)).Password
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=supabase"
 ```
 

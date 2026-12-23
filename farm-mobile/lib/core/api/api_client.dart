@@ -28,7 +28,7 @@ class ApiClient {
         onError: (error, handler) async {
           if (error.response?.statusCode != 401 ||
               error.requestOptions.path.startsWith('/auth/') ||
-              error.requestOptions.extra['farmzRetried'] == true) {
+              error.requestOptions.extra['kaksekarRetried'] == true) {
             return handler.next(error);
           }
           final refresh = await _tokens.refreshToken();
@@ -47,7 +47,7 @@ class ApiClient {
             );
             final retry = await _dio.fetch(
               error.requestOptions.copyWith(
-                extra: {...error.requestOptions.extra, 'farmzRetried': true},
+                extra: {...error.requestOptions.extra, 'kaksekarRetried': true},
                 headers: {
                   ...error.requestOptions.headers,
                   'Authorization': 'Bearer ${response.data['accessToken']}',

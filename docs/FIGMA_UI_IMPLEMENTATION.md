@@ -102,7 +102,7 @@ Shared means there is a corresponding app surface, with visual and behavioral pa
 | 90 | 4:4611 | Issue reported | 2 | LiveProfilePage issue form | Partial |
 | 91 | 4:4642 | Terms and conditions | 1 | MarketHelpTile information page | Shared |
 | 92 | 4:4672 | Privacy policy | 1 | MarketHelpTile information page | Shared |
-| 93 | 4:4702 | About Kaksekar | 0 | FarmZAboutTile | Shared |
+| 93 | 4:4702 | About Kaksekar | 0 | KaksekarAboutTile | Shared |
 | 94 | 4:4730 | Log out of Kaksekar? | 3 | LIVE logout confirmation | Shared |
 | 95 | 4:4745 | No matching produce | 3 | Marketplace empty state | Shared |
 | 96 | 4:4776 | No orders yet | 5 | Orders empty state | Shared |

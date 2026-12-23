@@ -1,8 +1,8 @@
-# FarmZ UI/UX design system
+# Kaksekar UI/UX design system
 
 ## Product identity
 
-**Name** FarmZ (ហ្វាមហ្ស៊ី)
+**Name** Kaksekar (កសិករ)
 
 **Tagline** From Farm to Market.
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 
 class ProduceFilters {
   const ProduceFilters({
@@ -79,7 +79,7 @@ class _ProduceFilterSheetState extends State<ProduceFilterSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FarmZHeading(
+              KaksekarHeading(
                 context.tr('Filter produce'),
                 context.tr('Narrow results to what you need.'),
               ),
@@ -129,7 +129,7 @@ class _ProduceFilterSheetState extends State<ProduceFilterSheet> {
               Text(
                 context.tr('Sort by'),
                 style: theme.textTheme.titleSmall?.copyWith(
-                  color: FarmZCover.background,
+                  color: KaksekarCover.background,
                 ),
               ),
               const SizedBox(height: 8),

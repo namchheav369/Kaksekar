@@ -18,7 +18,7 @@ enum FarmLocale {
 }
 
 class FarmLanguageController extends ChangeNotifier {
-  static const _key = 'farmz.language';
+  static const _key = 'kaksekar.language';
   static const _storage = FlutterSecureStorage();
   FarmLocale _selected = FarmLocale.khmer;
   bool _changed = false;
@@ -30,7 +30,9 @@ class FarmLanguageController extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      final value = await _storage.read(key: _key);
+      final value =
+          await _storage.read(key: _key) ??
+          await _storage.read(key: 'farmz.language');
       if (_disposed || _changed || value != FarmLocale.english.code) return;
       _selected = FarmLocale.english;
       notifyListeners();

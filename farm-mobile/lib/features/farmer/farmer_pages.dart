@@ -7,7 +7,7 @@ import '../../core/demo/demo_store.dart';
 import '../../shared/widgets/common_widgets.dart';
 import '../../shared/widgets/order_card.dart';
 import 'dashboard_widgets.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/role_widgets.dart';
 
 class FarmerDashboardPage extends StatelessWidget {
@@ -41,12 +41,12 @@ class FarmerDashboardPage extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         children: [
-          FarmZHeading(
+          KaksekarHeading(
             context.tr('Farmer dashboard'),
             context.tr('Your farm at a glance.'),
           ),
           const SizedBox(height: 12),
-          FarmZMarketBanner(farmer: true, onExplore: onOrders),
+          KaksekarMarketBanner(farmer: true, onExplore: onOrders),
           const SizedBox(height: 12),
           DashboardMetrics(
             metrics: [
@@ -102,7 +102,7 @@ class FarmerDashboardPage extends StatelessWidget {
           TitleRow(text: context.tr('New requests')),
           const SizedBox(height: 10),
           if (requests.isEmpty)
-            FarmZEmptyState(
+            KaksekarEmptyState(
               icon: Icons.inbox_outlined,
               title: context.tr('No new requests.'),
             ),
@@ -159,7 +159,7 @@ class FarmerDashboardPage extends StatelessWidget {
           TitleRow(text: context.tr('Recent orders')),
           const SizedBox(height: 10),
           if (store.orders.isEmpty)
-            FarmZEmptyState(
+            KaksekarEmptyState(
               icon: Icons.receipt_long_outlined,
               title: context.tr('No orders yet.'),
             ),
@@ -183,7 +183,7 @@ class SalesPage extends StatelessWidget {
     builder: (_, child) => ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
       children: [
-        FarmZHeading(
+        KaksekarHeading(
           context.tr('Sales overview'),
           context.tr('Sales and payments by currency.'),
         ),
@@ -279,7 +279,7 @@ class _DemoListingsPageState extends State<DemoListingsPage> {
     builder: (context, _) => ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
       children: [
-        FarmZHeading(
+        KaksekarHeading(
           context.tr('My produce'),
           context.tr('Manage the produce you sell on Kaksekar.'),
         ),
@@ -297,7 +297,7 @@ class _DemoListingsPageState extends State<DemoListingsPage> {
         ),
         const SizedBox(height: 16),
         if (!store.products.any((p) => filter == 'All' || status(p) == filter))
-          FarmZEmptyState(
+          KaksekarEmptyState(
             icon: Icons.eco_outlined,
             title: context.tr('No listings found.'),
           ),
@@ -317,9 +317,9 @@ class _DemoListingsPageState extends State<DemoListingsPage> {
                 ),
                 onTap: product.closed ? null : () => editListing(product),
                 trailing: product.closed
-                    ? FarmZStatusLabel(
+                    ? KaksekarStatusLabel(
                         context.tr('Closed'),
-                        tone: FarmZTone.neutral,
+                        tone: KaksekarTone.neutral,
                         compact: true,
                       )
                     : IconButton(
@@ -360,11 +360,11 @@ class _DemoListingsPageState extends State<DemoListingsPage> {
                     ),
                     if (!product.closed) ...[
                       const SizedBox(width: 6),
-                      FarmZStatusLabel(
+                      KaksekarStatusLabel(
                         context.tr(status(product)),
                         tone: product.stock > 0
-                            ? FarmZTone.success
-                            : FarmZTone.danger,
+                            ? KaksekarTone.success
+                            : KaksekarTone.danger,
                         compact: true,
                       ),
                     ],

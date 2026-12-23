@@ -6,7 +6,7 @@ import '../../core/l10n/farm_language.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../shared/widgets/entry_widgets.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/personal_details_fields.dart';
 
 enum _EntryStep { signIn, account, role, registration, setup }
@@ -453,7 +453,7 @@ class _LiveLoginPageState extends State<LiveLoginPage> {
           ),
           const SizedBox(height: 16),
         ],
-        FarmZHeading(
+        KaksekarHeading(
           context.tr(title),
           context.tr(detail),
           key: ValueKey(_step),
@@ -464,11 +464,11 @@ class _LiveLoginPageState extends State<LiveLoginPage> {
           const SizedBox(height: 14),
           Semantics(
             liveRegion: true,
-            child: FarmZNoticeCard(
+            child: KaksekarNoticeCard(
               icon: Icons.error_outline_rounded,
               title: context.tr('Unable to continue'),
               body: context.tr(error),
-              tone: FarmZTone.danger,
+              tone: KaksekarTone.danger,
             ),
           ),
         ],
@@ -501,7 +501,7 @@ class SessionExpiredPage extends StatelessWidget {
           ),
       ],
       children: [
-        FarmZHeading(
+        KaksekarHeading(
           context.tr('Session expired'),
           context.tr(
             'Sign in again to continue. Your orders and account details are safe.',

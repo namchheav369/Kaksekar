@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 
 class ProfileIdentity extends StatelessWidget {
   const ProfileIdentity({
@@ -26,7 +26,7 @@ class ProfileIdentity extends StatelessWidget {
         .map((word) => word.characters.first.toUpperCase())
         .join();
     final theme = Theme.of(context);
-    return FarmZCover(
+    return KaksekarCover(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,7 +44,7 @@ class ProfileIdentity extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 28,
                   backgroundColor: theme.colorScheme.primaryContainer,
-                  foregroundColor: FarmZCover.background,
+                  foregroundColor: KaksekarCover.background,
                   child: initials.isEmpty
                       ? const Icon(Icons.person_outline)
                       : Text(
@@ -80,7 +80,7 @@ class ProfileIdentity extends StatelessWidget {
                       child: Text(
                         [role, ?location].join(' · '),
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: FarmZCover.foreground,
+                          color: KaksekarCover.foreground,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -157,7 +157,7 @@ class ProfileStatistics extends StatelessWidget {
                             item.label,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: index == 0
-                                  ? FarmZCover.background
+                                  ? KaksekarCover.background
                                   : theme.colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
                             ),
@@ -168,7 +168,7 @@ class ProfileStatistics extends StatelessWidget {
                             style: theme.textTheme.headlineSmall?.copyWith(
                               color: index == 0
                                   ? theme.colorScheme.primary
-                                  : FarmZCover.background,
+                                  : KaksekarCover.background,
                             ),
                           ),
                         ],
@@ -199,7 +199,7 @@ class ProfileSection extends StatelessWidget {
         Text(
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: FarmZCover.background,
+            color: KaksekarCover.background,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -268,7 +268,7 @@ class MarketHelpTile extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
-                FarmZHeading(
+                KaksekarHeading(
                   c.tr('Help and information'),
                   c.tr('Get help with your account or order.'),
                 ),
@@ -357,7 +357,7 @@ class MarketHelpTile extends StatelessWidget {
                                     24,
                                   ),
                                   children: [
-                                    FarmZHeading(d.tr(page.$1), d.tr(page.$2)),
+                                    KaksekarHeading(d.tr(page.$1), d.tr(page.$2)),
                                     const SizedBox(height: 16),
                                     Card(
                                       child: Padding(
@@ -401,7 +401,7 @@ class MarketHelpTile extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 12),
-                const Card(child: FarmZAboutTile()),
+                const Card(child: KaksekarAboutTile()),
               ],
             ),
           ),

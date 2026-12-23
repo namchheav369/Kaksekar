@@ -1,8 +1,8 @@
-# FarmZ final handover
+# Kaksekar final handover
 
-- FarmZ Mobile includes DEMO and LIVE buyer/farmer flows. LIVE registration uses the API, and profile edits use the endpoints for the signed-in role.
-- FarmZ Admin includes DEMO and LIVE modes. Delivery monitoring is in Orders. Payment records and verification audit are in Payments. Administrative settings use deployment configuration.
-- FarmZ API uses the same endpoint paths, database defaults and migrations. The TEST simulator derives trusted records from order-generated payment instructions.
+- Kaksekar Mobile includes DEMO and LIVE buyer/farmer flows. LIVE registration uses the API, and profile edits use the endpoints for the signed-in role.
+- Kaksekar Admin includes DEMO and LIVE modes. Delivery monitoring is in Orders. Payment records and verification audit are in Payments. Administrative settings use deployment configuration.
+- Kaksekar API uses the same endpoint paths, database defaults and migrations. The TEST simulator derives trusted records from order-generated payment instructions.
 
 Flutter and React checks passed. Chrome smoke checks ran both UIs. Installed Maven compiled the API and passed two Spring/H2 tests. [Verification report](VERIFICATION_REPORT.md)
 

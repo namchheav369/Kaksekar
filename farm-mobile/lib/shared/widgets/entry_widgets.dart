@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/l10n/farm_language.dart';
-import 'farmz_brand.dart';
+import 'kaksekar_brand.dart';
 
 class EntryScreen extends StatelessWidget {
   const EntryScreen({
@@ -35,7 +35,7 @@ class EntryScreen extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: onBack == null ? null : BackButton(onPressed: onBack),
-        title: showWordmark ? const FarmZWordmark() : null,
+        title: showWordmark ? const KaksekarWordmark() : null,
         actions: [
           if (onCountry == null)
             Padding(

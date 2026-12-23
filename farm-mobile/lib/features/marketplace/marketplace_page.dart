@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/farm_language.dart';
 import '../../core/demo/demo_store.dart';
 import '../../shared/widgets/product_card.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/role_widgets.dart';
 
 class MarketplacePage extends StatefulWidget {
@@ -71,7 +71,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
-            FarmZHeading(
+            KaksekarHeading(
               context.tr(
                 widget.onExplore == null
                     ? 'Explore produce'
@@ -133,7 +133,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                 onTap: explore,
               ),
               const SizedBox(height: 14),
-              FarmZMarketBanner(onExplore: explore),
+              KaksekarMarketBanner(onExplore: explore),
               const SizedBox(height: 18),
               RoleSectionHeading(
                 context.tr('Shop by category'),
@@ -169,7 +169,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
             ),
             const SizedBox(height: 12),
             if (products.isEmpty)
-              FarmZEmptyState(
+              KaksekarEmptyState(
                 icon: Icons.search_off_rounded,
                 title: context.tr('No listings found.'),
                 subtitle: context.tr(

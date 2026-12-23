@@ -56,7 +56,7 @@ class FarmBackendApplicationTests {
 
     @Test
     void accountDetailsRequireNameAndCanClearOptionalValues() {
-        String email = "personal-details@farmz.test";
+        String email = "personal-details@kaksekar.test";
         String password = "local-test-only";
         LocalDate birthDate = LocalDate.of(1990, 6, 12);
         assertThat(validator.validate(new RegisterRequest(email, password,
@@ -80,8 +80,8 @@ class FarmBackendApplicationTests {
 
     @Test
     void orderCompletionRequiresTrustedTestPaymentAndUpdatesSales() {
-        String farmer = "farmer@farmz.test";
-        String buyer = "buyer@farmz.test";
+        String farmer = "farmer@kaksekar.test";
+        String buyer = "buyer@kaksekar.test";
         String testPassword = "local-test-only";
         auth.register(new RegisterRequest(farmer, testPassword, Role.FARMER, "Farmer Test", null, null));
         auth.register(new RegisterRequest(buyer, testPassword, Role.BUYER, "Buyer Test", null, null));

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
-import 'farmz_brand.dart';
+import 'kaksekar_brand.dart';
 
 class ProduceReview extends StatelessWidget {
   const ProduceReview({
@@ -69,7 +69,7 @@ class ProduceReview extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  FarmZBrand.name.toUpperCase(),
+                  KaksekarBrand.name.toUpperCase(),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w700,
@@ -87,7 +87,7 @@ class ProduceReview extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
-                FarmZHeading(
+                KaksekarHeading(
                   context.tr(buyer ? 'Review your request' : 'Preview listing'),
                   context.tr(
                     buyer
@@ -131,13 +131,13 @@ class ProduceReview extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  FarmZNoticeCard(
+                  KaksekarNoticeCard(
                     icon: Icons.info_outline_rounded,
                     title: context.tr('No payment now'),
                     body: context.tr(
                       'The final amount is based on the delivered quantity confirmed by both sides.',
                     ),
-                    tone: FarmZTone.warning,
+                    tone: KaksekarTone.warning,
                   ),
                 ] else ...[
                   Card(

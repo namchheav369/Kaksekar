@@ -10,7 +10,7 @@ You are the senior Flutter engineer implementing my existing Kaksekar agricultur
 ### 1. Audit before changing anything
 - Inspect farm-mobile/lib, assets, localization, routes, state, API repositories, current DEMO and LIVE behavior, and backend API contracts. Inspect Git status and existing edits; preserve them. Work in the existing architecture.
 - Access the authorized Figma file using the Figma connector/MCP. Retrieve metadata, design context and screenshots for each distinct screen family and the relevant prototype interactions. Inspect variants, text style, spacing, colors, radius, shadows, images, icons, components, and Khmer layouts. When available, retrieve design tokens and annotations. Do not use guessed styling just because a screen has a similar name.
-- Keep Kaksekar as the visible brand; find legacy FarmZ and AgriLink labels/assets without renaming internal paths/packages or databases unnecessarily. Reconcile any contradictory design/backend behavior before implementation.
+- Keep Kaksekar as the visible brand; find legacy labels/assets without renaming internal paths/packages or databases unnecessarily. Reconcile any contradictory design/backend behavior before implementation.
 - Create docs/FIGMA_UI_IMPLEMENTATION.md with a frame-to-route/component/state mapping, asset provenance, API mapping, status, and verification evidence.
 
 ### 2. Visual fidelity

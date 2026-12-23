@@ -4,7 +4,7 @@ import '../../shared/widgets/produce_review.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../data/repositories/marketplace_repository.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/role_widgets.dart';
 import '../../shared/widgets/entry_widgets.dart';
 
@@ -97,7 +97,7 @@ class _LiveListingsPageState extends State<LiveListingsPage> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               sliver: SliverToBoxAdapter(
-                child: FarmZHeading(
+                child: KaksekarHeading(
                   context.tr('My produce'),
                   context.tr('Manage the produce you sell on Kaksekar.'),
                 ),
@@ -233,9 +233,9 @@ class _LiveListingsPageState extends State<LiveListingsPage> {
             ),
             if (status.isNotEmpty) ...[
               const SizedBox(width: 6),
-              FarmZStatusLabel(
+              KaksekarStatusLabel(
                 context.statusLabel(status),
-                tone: farmZToneForStatus(status),
+                tone: kaksekarToneForStatus(status),
                 compact: true,
               ),
             ],

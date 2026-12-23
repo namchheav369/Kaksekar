@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'farmz_brand.dart';
+import 'kaksekar_brand.dart';
 
 class RoleChoices extends StatelessWidget {
   const RoleChoices({super.key, required this.items, this.scrollable = false});
@@ -18,12 +18,12 @@ class RoleChoices extends StatelessWidget {
       selected: item.selected,
       child: Material(
         color: item.selected
-            ? FarmZCover.background
+            ? KaksekarCover.background
             : theme.colorScheme.surface,
         shape: StadiumBorder(
           side: BorderSide(
             color: item.selected
-                ? FarmZCover.background
+                ? KaksekarCover.background
                 : theme.colorScheme.outlineVariant,
           ),
         ),
@@ -90,7 +90,7 @@ class RoleSectionHeading extends StatelessWidget {
           child: Text(
             title,
             style: theme.textTheme.titleLarge?.copyWith(
-              color: FarmZCover.background,
+              color: KaksekarCover.background,
               fontWeight: FontWeight.w700,
             ),
           ),

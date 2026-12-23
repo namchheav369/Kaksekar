@@ -1,10 +1,10 @@
-# FarmZ Mobile screen map
+# Kaksekar Mobile screen map
 
-FarmZ appears in launch and authentication screens, the DEMO drawer, and About in Profile. LIVE registration supports buyer and farmer accounts.
+Kaksekar appears in launch and authentication screens, the DEMO drawer, and About in Profile. LIVE registration supports buyer and farmer accounts.
 
 ## Shared
 
-Splash → LIVE login or registration → role-aware navigation → profile and About FarmZ. DEMO opens in the marketplace with role selection in the drawer.
+Splash → LIVE login or registration → role-aware navigation → profile and About Kaksekar. DEMO opens in the marketplace with role selection in the drawer.
 
 ## Farmer navigation
 

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/farm_language.dart';
 import '../../core/demo/demo_store.dart';
 import '../../shared/widgets/order_card.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/role_widgets.dart';
 
 class OrdersPage extends StatefulWidget {
@@ -31,7 +31,7 @@ class _OrdersPageState extends State<OrdersPage> {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         children: [
-          FarmZHeading(
+          KaksekarHeading(
             context.tr(
               store.activeRole == DemoRole.farmer
                   ? 'Incoming orders'
@@ -62,7 +62,7 @@ class _OrdersPageState extends State<OrdersPage> {
           ),
           const SizedBox(height: 16),
           if (orders.isEmpty)
-            FarmZEmptyState(
+            KaksekarEmptyState(
               icon: Icons.receipt_long_outlined,
               title: context.tr('No orders yet.'),
             ),

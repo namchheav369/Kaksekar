@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
-import 'farmz_brand.dart';
+import 'kaksekar_brand.dart';
 
 Future<bool> confirmLogout(BuildContext context) async {
   return await showDialog<bool>(
@@ -59,7 +59,7 @@ class TitleRow extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     style: Theme.of(context).textTheme.titleLarge
-        ?.copyWith(color: FarmZCover.background, fontWeight: FontWeight.w700),
+        ?.copyWith(color: KaksekarCover.background, fontWeight: FontWeight.w700),
   );
 }
 

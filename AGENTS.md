@@ -1,4 +1,4 @@
-# FarmZ contributor guide
+# Kaksekar contributor guide
 
 ## Principles
 

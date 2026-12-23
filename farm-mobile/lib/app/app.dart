@@ -7,7 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/l10n/farm_language.dart';
 import '../core/api/api_client.dart';
-import '../shared/widgets/farmz_brand.dart';
+import '../shared/widgets/kaksekar_brand.dart';
 import '../core/auth/token_storage.dart';
 import '../core/config/app_config.dart';
 import '../core/demo/demo_store.dart';
@@ -31,15 +31,15 @@ import '../features/orders/orders_page.dart';
 import '../features/profile/guest_pages.dart';
 import '../features/profile/profile_page.dart';
 
-class FarmZApp extends StatefulWidget {
-  const FarmZApp({super.key, this.config = AppConfig.demo, this.apiClient});
+class KaksekarApp extends StatefulWidget {
+  const KaksekarApp({super.key, this.config = AppConfig.demo, this.apiClient});
   final AppConfig config;
   final ApiClient? apiClient;
   @override
-  State<FarmZApp> createState() => _FarmZAppState();
+  State<KaksekarApp> createState() => _KaksekarAppState();
 }
 
-class _FarmZAppState extends State<FarmZApp> {
+class _KaksekarAppState extends State<KaksekarApp> {
   final store = DemoStore();
   final scaffoldKey = GlobalKey<ScaffoldState>();
   int tab = 0;
@@ -60,7 +60,10 @@ class _FarmZAppState extends State<FarmZApp> {
   Future<void> _loadOnboarding() async {
     var complete = false;
     try {
-      complete = await _storage.read(key: 'farmz.onboardingComplete') == 'true';
+      complete =
+          (await _storage.read(key: 'kaksekar.onboardingComplete') ??
+              await _storage.read(key: 'farmz.onboardingComplete')) ==
+          'true';
     } on PlatformException {
       // Onboarding remains available in this launch.
     } on MissingPluginException {
@@ -77,7 +80,7 @@ class _FarmZAppState extends State<FarmZApp> {
       _startSignIn = result == OnboardingResult.signIn && !widget.config.isDemo;
     });
     try {
-      await _storage.write(key: 'farmz.onboardingComplete', value: 'true');
+      await _storage.write(key: 'kaksekar.onboardingComplete', value: 'true');
     } on PlatformException {
       // The user can continue with the current launch.
     } on MissingPluginException {
@@ -104,8 +107,8 @@ class _FarmZAppState extends State<FarmZApp> {
       controller: language,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: FarmZBrand.name,
-        theme: farmZTheme(khmer: language.selected == FarmLocale.khmer),
+        title: KaksekarBrand.name,
+        theme: kaksekarTheme(khmer: language.selected == FarmLocale.khmer),
         locale: language.locale,
         supportedLocales: const [Locale('km'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -122,7 +125,7 @@ class _FarmZAppState extends State<FarmZApp> {
             if (_chooseDemo) {
               return EntryScreen(
                 children: [
-                  FarmZHeading(
+                  KaksekarHeading(
                     context.tr('Choose a demo account'),
                     context.tr('Explore Kaksekar with sample data.'),
                   ),
@@ -201,7 +204,7 @@ class _FarmZAppState extends State<FarmZApp> {
     return Scaffold(
       key: scaffoldKey,
       appBar: AppBar(
-        title: const FarmZWordmark(),
+        title: const KaksekarWordmark(),
         actions: [
           const FarmLanguageButton(),
           if (tab == 0)
@@ -238,10 +241,10 @@ class _FarmZAppState extends State<FarmZApp> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
             children: [
-              const FarmZBrand(),
+              const KaksekarBrand(),
               const SizedBox(height: 12),
               Text(
-                context.tr(FarmZBrand.description),
+                context.tr(KaksekarBrand.description),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -285,10 +288,10 @@ class _FarmZAppState extends State<FarmZApp> {
                 ),
               ),
               const SizedBox(height: 16),
-              FarmZNoticeCard(
+              KaksekarNoticeCard(
                 icon: Icons.science_outlined,
                 body: context.tr('DEMO MODE • Sample data'),
-                tone: FarmZTone.warning,
+                tone: KaksekarTone.warning,
               ),
             ],
           ),
@@ -604,7 +607,7 @@ class _LiveFlowState extends State<_LiveFlow> {
     if (tab >= pages.length) tab = 0;
     return Scaffold(
       appBar: AppBar(
-        title: const FarmZWordmark(),
+        title: const KaksekarWordmark(),
         actions: [
           const FarmLanguageButton(),
           const SizedBox(width: 6),
@@ -720,7 +723,7 @@ class _LiveFlowState extends State<_LiveFlow> {
     if (tab >= pages.length) tab = 0;
     return Scaffold(
       appBar: AppBar(
-        title: const FarmZWordmark(),
+        title: const KaksekarWordmark(),
         actions: [
           if (tab == 0)
             Padding(

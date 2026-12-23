@@ -1,4 +1,4 @@
-# FarmZ Admin screen map
+# Kaksekar Admin screen map
 
 LIVE delivery monitoring appears under Orders. The TEST verification audit appears under Payments.
 

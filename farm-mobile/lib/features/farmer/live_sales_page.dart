@@ -5,7 +5,7 @@ import '../../data/repositories/marketplace_repository.dart';
 import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/payment_dashboard_repository.dart';
 import '../../shared/widgets/common_widgets.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/role_widgets.dart';
 import 'dashboard_widgets.dart';
 
@@ -145,7 +145,7 @@ class _LiveSalesPageState extends State<LiveSalesPage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         children: [
-          FarmZHeading(
+          KaksekarHeading(
             widget.salesOnly
                 ? context.tr('Sales overview')
                 : widget.displayName == null
@@ -159,7 +159,7 @@ class _LiveSalesPageState extends State<LiveSalesPage> {
           ),
           const SizedBox(height: 12),
           if (!widget.salesOnly) ...[
-            FarmZMarketBanner(farmer: true, onExplore: widget.onOrders),
+            KaksekarMarketBanner(farmer: true, onExplore: widget.onOrders),
             const SizedBox(height: 12),
           ],
           DashboardMetrics(
@@ -377,9 +377,9 @@ class _LiveSalesPageState extends State<LiveSalesPage> {
         padding: const EdgeInsets.only(top: 4),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FarmZStatusLabel(
+          child: KaksekarStatusLabel(
             context.statusLabel(statusCode),
-            tone: farmZToneForStatus(statusCode),
+            tone: kaksekarToneForStatus(statusCode),
             compact: true,
           ),
         ),

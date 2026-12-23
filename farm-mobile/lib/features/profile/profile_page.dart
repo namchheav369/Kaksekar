@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../core/demo/demo_store.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import 'profile_widgets.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -14,12 +14,12 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
     children: [
-      FarmZHeading(
+      KaksekarHeading(
         context.tr('My profile'),
         context.tr('DEMO MODE • Sample data'),
       ),
       const SizedBox(height: 12),
-      FarmZProfileCover(
+      KaksekarProfileCover(
         name: context.tr('Demo account'),
         farmer: store.activeRole == DemoRole.farmer,
         detail: context.tr(

@@ -61,7 +61,7 @@ class _MockAdapter implements HttpClientAdapter {
 void main() {
   setUp(
     () => FlutterSecureStorage.setMockInitialValues({
-      'farmz.onboardingComplete': 'true',
+      'kaksekar.onboardingComplete': 'true',
     }),
   );
 
@@ -389,12 +389,12 @@ void main() {
     tester,
   ) async {
     FlutterSecureStorage.setMockInitialValues({
-      'farmz.language': 'en',
-      'farmz.onboardingComplete': 'true',
+      'kaksekar.language': 'en',
+      'kaksekar.onboardingComplete': 'true',
     });
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const FarmZApp());
+    await tester.pumpWidget(const KaksekarApp());
     await tester.pumpAndSettle();
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
@@ -431,7 +431,7 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const FarmZApp());
+    await tester.pumpWidget(const KaksekarApp());
     await tester.pumpAndSettle();
     expect(find.byType(CupertinoTabBar), findsOneWidget);
     expect(find.text('ស្វែងរក'), findsOneWidget);
@@ -446,7 +446,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('DEMO MODE'), findsOneWidget);
-    await tester.tap(find.text('កសិករ'));
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate((widget) => widget is SegmentedButton),
+        matching: find.text('កសិករ'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('ទំព័រដើម'), findsWidgets);
     await tester.tap(
@@ -463,7 +468,7 @@ void main() {
   testWidgets(
     'Demo switches languages, translates sample data and saves the selection',
     (tester) async {
-      await tester.pumpWidget(const FarmZApp());
+      await tester.pumpWidget(const KaksekarApp());
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('ភាសា'));
       await tester.pumpAndSettle();
@@ -486,7 +491,7 @@ void main() {
       expect(find.text('Organic vegetables'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(const FarmZApp());
+      await tester.pumpWidget(const KaksekarApp());
       await tester.pumpAndSettle();
       expect(find.text('Explore'), findsOneWidget);
     },
@@ -495,10 +500,10 @@ void main() {
   testWidgets('First launch shows onboarding and remembers completion', (
     tester,
   ) async {
-    FlutterSecureStorage.setMockInitialValues({'farmz.language': 'en'});
+    FlutterSecureStorage.setMockInitialValues({'kaksekar.language': 'en'});
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const FarmZApp());
+    await tester.pumpWidget(const KaksekarApp());
     await tester.pumpAndSettle();
     expect(find.text('GROWN CLOSE TO HOME'), findsOneWidget);
     await tester.tap(find.text('Continue'));
@@ -522,7 +527,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Farmer dashboard'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(const FarmZApp());
+    await tester.pumpWidget(const KaksekarApp());
     await tester.pumpAndSettle();
     expect(find.text('Explore'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -540,7 +545,7 @@ void main() {
     client.dio.httpClientAdapter = _MockAdapter();
     addTearDown(() => client.dio.close(force: true));
     await tester.pumpWidget(
-      FarmZApp(
+      KaksekarApp(
         config: const AppConfig(
           mode: AppMode.live,
           baseUrl: 'https://api.example.test/api/v1',

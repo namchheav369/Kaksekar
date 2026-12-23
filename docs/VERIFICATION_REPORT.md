@@ -1,4 +1,4 @@
-# FarmZ verification report
+# Kaksekar verification report
 
 Verification date **2026-12-09**
 
@@ -15,8 +15,8 @@ Chrome checked the mobile DEMO marketplace and brand drawer. Admin checks covere
 
 Chrome also exercised Flutter LIVE buyer sign-in, marketplace requests and logout, plus farmer registration and requests for the farmer's own listings and sales. These checks used mocked API responses.
 
-[Mobile marketplace](screenshots/farmz-mobile-marketplace.png) · [Mobile branding drawer](screenshots/farmz-mobile-brand.png) · [Admin login](screenshots/farmz-admin-login.png) · [Admin dashboard](screenshots/farmz-admin-dashboard.png)
+[Mobile marketplace](screenshots/kaksekar-mobile-marketplace.png) · [Mobile branding drawer](screenshots/kaksekar-mobile-brand.png) · [Admin login](screenshots/kaksekar-admin-login.png) · [Admin dashboard](screenshots/kaksekar-admin-dashboard.png)
 
-[Mobile LIVE sign-in](screenshots/farmz-mobile-live-login.png) · [Mobile LIVE registration](screenshots/farmz-mobile-live-register.png)
+[Mobile LIVE sign-in](screenshots/kaksekar-mobile-live-login.png) · [Mobile LIVE registration](screenshots/kaksekar-mobile-live-register.png)
 
 PostgreSQL, Flyway, deployed REST workflows, uploaded image delivery and native builds remain pending. See [database setup](DATABASE_SETUP.md).

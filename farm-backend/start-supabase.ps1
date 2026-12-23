@@ -2,7 +2,7 @@ param([switch]$CheckOnly)
 
 $ErrorActionPreference = 'Stop'
 
-function Get-FarmZSecret([string]$Name, [string]$File, [string]$Prompt) {
+function Get-KaksekarSecret([string]$Name, [string]$File, [string]$Prompt) {
     $value = [Environment]::GetEnvironmentVariable($Name)
     if (-not [string]::IsNullOrWhiteSpace($value)) { return $value }
 
@@ -24,9 +24,9 @@ $previousJwt = $env:JWT_SECRET
 $previousPassword = $env:POSTGRES_PASSWORD
 Push-Location $PSScriptRoot
 try {
-    $env:JWT_SECRET = Get-FarmZSecret JWT_SECRET '.env.supabase-jwt.xml' 'FarmZ JWT signing secret (32+ characters)'
+    $env:JWT_SECRET = Get-KaksekarSecret JWT_SECRET '.env.supabase-jwt.xml' 'Kaksekar JWT signing secret (32+ characters)'
     if ($env:JWT_SECRET.Length -lt 32) { throw 'JWT_SECRET must contain at least 32 characters.' }
-    $env:POSTGRES_PASSWORD = Get-FarmZSecret POSTGRES_PASSWORD '.env.supabase-password.xml' 'Supabase database password'
+    $env:POSTGRES_PASSWORD = Get-KaksekarSecret POSTGRES_PASSWORD '.env.supabase-password.xml' 'Supabase database password'
     if ($CheckOnly) {
         Write-Host 'Required secrets supplied. Database connection not tested.'
         return

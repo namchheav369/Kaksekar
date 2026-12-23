@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../data/repositories/profile_repository.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/product_card.dart';
 import '../../shared/widgets/role_widgets.dart';
 
@@ -89,7 +89,7 @@ class _PublicFarmerProfilePageState extends State<PublicFarmerProfilePage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
-                FarmZCover(
+                KaksekarCover(
                   child: Row(
                     children: [
                       Container(
@@ -131,7 +131,7 @@ class _PublicFarmerProfilePageState extends State<PublicFarmerProfilePage> {
                                 child: Text(
                                   location,
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    color: FarmZCover.foreground,
+                                    color: KaksekarCover.foreground,
                                   ),
                                 ),
                               ),
@@ -151,7 +151,7 @@ class _PublicFarmerProfilePageState extends State<PublicFarmerProfilePage> {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (_error != null && _profile == null)
-                  FarmZEmptyState(
+                  KaksekarEmptyState(
                     icon: Icons.cloud_off_outlined,
                     title: context.tr(_error!),
                     action: OutlinedButton(
@@ -160,7 +160,7 @@ class _PublicFarmerProfilePageState extends State<PublicFarmerProfilePage> {
                     ),
                   )
                 else if (listings.isEmpty)
-                  FarmZEmptyState(
+                  KaksekarEmptyState(
                     icon: Icons.eco_outlined,
                     title: context.tr('No active listings from this farm yet.'),
                   )

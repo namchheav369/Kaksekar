@@ -7,7 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/l10n/farm_language.dart';
 import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/payment_dashboard_repository.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 import '../../shared/widgets/role_widgets.dart';
 
 class LiveOrdersPage extends StatefulWidget {
@@ -109,7 +109,7 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            FarmZHeading(
+            KaksekarHeading(
               context.tr(widget.farmer ? 'Incoming orders' : 'My orders'),
               context.tr(
                 widget.farmer
@@ -146,7 +146,7 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (error case final message?)
-              FarmZEmptyState(
+              KaksekarEmptyState(
                 icon: Icons.cloud_off_outlined,
                 title: context.tr(message),
                 action: OutlinedButton(
@@ -155,7 +155,7 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                 ),
               )
             else if (visible.isEmpty)
-              FarmZEmptyState(
+              KaksekarEmptyState(
                 icon: Icons.receipt_long_outlined,
                 title: context.tr('No orders yet.'),
               )
@@ -195,9 +195,9 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
               Row(
                 children: [
                   Flexible(
-                    child: FarmZStatusLabel(
+                    child: KaksekarStatusLabel(
                       context.statusLabel(currentStatus),
-                      tone: farmZToneForStatus(currentStatus),
+                      tone: kaksekarToneForStatus(currentStatus),
                       compact: true,
                     ),
                   ),
@@ -267,11 +267,11 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                         style: theme.textTheme.bodySmall,
                       ),
                     if (paymentStatus != null)
-                      FarmZStatusLabel(
+                      KaksekarStatusLabel(
                         context.tr('TEST payment: {status}', {
                           'status': context.statusLabel('$paymentStatus'),
                         }),
-                        tone: farmZToneForStatus('$paymentStatus'),
+                        tone: kaksekarToneForStatus('$paymentStatus'),
                         compact: true,
                       ),
                   ],
@@ -353,9 +353,9 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 16),
                     child: Center(
-                      child: FarmZStatusLabel(
+                      child: KaksekarStatusLabel(
                         detailContext.statusLabel(currentStatus),
-                        tone: farmZToneForStatus(currentStatus),
+                        tone: kaksekarToneForStatus(currentStatus),
                         compact: true,
                       ),
                     ),
@@ -397,7 +397,7 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                                     ),
                                     if (paymentStatus != null) ...[
                                       const SizedBox(height: 6),
-                                      FarmZStatusLabel(
+                                      KaksekarStatusLabel(
                                         detailContext.tr(
                                           'TEST payment: {status}',
                                           {
@@ -406,7 +406,7 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                                             ),
                                           },
                                         ),
-                                        tone: farmZToneForStatus(
+                                        tone: kaksekarToneForStatus(
                                           '$paymentStatus',
                                         ),
                                         compact: true,
@@ -421,14 +421,14 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                       ),
                       if (accepted) ...[
                         const SizedBox(height: 14),
-                        FarmZCover(
+                        KaksekarCover(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
                                 detailContext.tr('Review delivered quantity'),
                                 style: theme.textTheme.labelMedium?.copyWith(
-                                  color: FarmZCover.foreground,
+                                  color: KaksekarCover.foreground,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -442,7 +442,7 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                               FilledButton(
                                 style: FilledButton.styleFrom(
                                   backgroundColor: Colors.white,
-                                  foregroundColor: FarmZCover.background,
+                                  foregroundColor: KaksekarCover.background,
                                 ),
                                 onPressed: busy
                                     ? null
@@ -861,16 +861,16 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: [
-                      FarmZHeading(
+                      KaksekarHeading(
                         context.tr('KHQR TEST payment'),
                         context.tr('Order {id}', {'id': order}),
                       ),
                       const SizedBox(height: 14),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: FarmZStatusLabel(
+                        child: KaksekarStatusLabel(
                           context.tr('TEST ONLY · NON-PAYABLE'),
-                          tone: FarmZTone.warning,
+                          tone: KaksekarTone.warning,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -918,12 +918,12 @@ class _LiveOrdersPageState extends State<LiveOrdersPage> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      FarmZNoticeCard(
+                      KaksekarNoticeCard(
                         icon: Icons.science_outlined,
                         body: context.tr(
                           'Report the simulated transaction using the test reference.',
                         ),
-                        tone: FarmZTone.warning,
+                        tone: KaksekarTone.warning,
                       ),
                     ],
                   ),

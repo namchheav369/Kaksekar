@@ -4,38 +4,38 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/l10n/farm_language.dart';
 
-enum FarmZTone { success, info, warning, danger, neutral }
+enum KaksekarTone { success, info, warning, danger, neutral }
 
-FarmZTone farmZToneForStatus(String raw) {
+KaksekarTone kaksekarToneForStatus(String raw) {
   switch (raw.trim().toUpperCase()) {
     case 'COMPLETED':
     case 'VERIFIED':
     case 'ACTIVE':
-      return FarmZTone.success;
+      return KaksekarTone.success;
     case 'ACCEPTED':
-      return FarmZTone.info;
+      return KaksekarTone.info;
     case 'REQUESTED':
     case 'DELIVERED':
     case 'AWAITING_PAYMENT':
     case 'REPORTED':
     case 'PENDING':
-      return FarmZTone.warning;
+      return KaksekarTone.warning;
     case 'DECLINED':
     case 'CANCELLED':
     case 'FAILED':
     case 'EXPIRED':
     case 'OUT_OF_STOCK':
-      return FarmZTone.danger;
+      return KaksekarTone.danger;
     default:
-      return FarmZTone.neutral;
+      return KaksekarTone.neutral;
   }
 }
 
-class FarmZBrand extends StatelessWidget {
-  const FarmZBrand({super.key});
+class KaksekarBrand extends StatelessWidget {
+  const KaksekarBrand({super.key});
 
   static const name = 'Kaksekar';
-  static const khmerName = 'ហ្វាមហ្ស៊ី';
+  static const khmerName = 'កសិករ';
   static const tagline = 'From Farm to Market.';
   static const description =
       'Agricultural Marketplace & Digital Payment Platform.';
@@ -48,7 +48,7 @@ class FarmZBrand extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(18),
-          child: Image.asset('assets/farmz-mark.png', width: 64, height: 64),
+          child: Image.asset('assets/kaksekar-mark.png', width: 64, height: 64),
         ),
         const SizedBox(height: 10),
         Text(name, style: theme.textTheme.headlineSmall),
@@ -71,8 +71,8 @@ class FarmZBrand extends StatelessWidget {
   }
 }
 
-class FarmZWordmark extends StatelessWidget {
-  const FarmZWordmark({super.key});
+class KaksekarWordmark extends StatelessWidget {
+  const KaksekarWordmark({super.key});
 
   @override
   Widget build(BuildContext context) => Row(
@@ -91,7 +91,7 @@ class FarmZWordmark extends StatelessWidget {
       const SizedBox(width: 10),
       Flexible(
         child: Text(
-          FarmZBrand.name,
+          KaksekarBrand.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.headlineSmall
@@ -102,8 +102,8 @@ class FarmZWordmark extends StatelessWidget {
   );
 }
 
-class FarmZHeading extends StatelessWidget {
-  const FarmZHeading(this.title, this.subtitle, {super.key});
+class KaksekarHeading extends StatelessWidget {
+  const KaksekarHeading(this.title, this.subtitle, {super.key});
 
   final String title;
   final String subtitle;
@@ -127,8 +127,8 @@ class FarmZHeading extends StatelessWidget {
   }
 }
 
-class FarmZMarketBanner extends StatelessWidget {
-  const FarmZMarketBanner({
+class KaksekarMarketBanner extends StatelessWidget {
+  const KaksekarMarketBanner({
     super.key,
     required this.onExplore,
     this.farmer = false,
@@ -218,7 +218,7 @@ class FarmZMarketBanner extends StatelessWidget {
                               child: Text(
                                 '${context.tr(farmer ? 'View today’s orders' : 'Shop this week’s harvest')}  →',
                                 style: theme.textTheme.labelMedium?.copyWith(
-                                  color: FarmZCover.foreground,
+                                  color: KaksekarCover.foreground,
                                 ),
                               ),
                             ),
@@ -265,8 +265,8 @@ class FarmZMarketBanner extends StatelessWidget {
   }
 }
 
-class FarmZCover extends StatelessWidget {
-  const FarmZCover({
+class KaksekarCover extends StatelessWidget {
+  const KaksekarCover({
     super.key,
     required this.child,
     this.photo = false,
@@ -302,7 +302,7 @@ class FarmZCover extends StatelessWidget {
       ],
       image: photo
           ? const DecorationImage(
-              image: AssetImage('assets/farmz-market-hero.jpg'),
+              image: AssetImage('assets/kaksekar-market-hero.jpg'),
               fit: BoxFit.cover,
               colorFilter: ColorFilter.mode(
                 Color(0x880d2e20),
@@ -318,8 +318,8 @@ class FarmZCover extends StatelessWidget {
   );
 }
 
-class FarmZProfileCover extends StatelessWidget {
-  const FarmZProfileCover({
+class KaksekarProfileCover extends StatelessWidget {
+  const KaksekarProfileCover({
     super.key,
     required this.name,
     required this.farmer,
@@ -333,7 +333,7 @@ class FarmZProfileCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return FarmZCover(
+    return KaksekarCover(
       child: Row(
         children: [
           Container(
@@ -378,7 +378,7 @@ class FarmZProfileCover extends StatelessWidget {
                     child: Text(
                       detail!,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: FarmZCover.foreground,
+                        color: KaksekarCover.foreground,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -393,43 +393,43 @@ class FarmZProfileCover extends StatelessWidget {
   }
 }
 
-class FarmZStatusLabel extends StatelessWidget {
-  const FarmZStatusLabel(
+class KaksekarStatusLabel extends StatelessWidget {
+  const KaksekarStatusLabel(
     this.label, {
     super.key,
-    this.tone = FarmZTone.success,
+    this.tone = KaksekarTone.success,
     this.compact = false,
   });
 
   final String label;
-  final FarmZTone tone;
+  final KaksekarTone tone;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final (bg, fg, dot) = switch (tone) {
-      FarmZTone.success => (
+      KaksekarTone.success => (
         const Color(0xffe6f5ec),
         const Color(0xff14532d),
         const Color(0xff1e8a4c),
       ),
-      FarmZTone.info => (
+      KaksekarTone.info => (
         const Color(0xffe0f2fe),
         const Color(0xff075985),
         const Color(0xff0284c7),
       ),
-      FarmZTone.warning => (
+      KaksekarTone.warning => (
         const Color(0xfffef3c7),
         const Color(0xff92400e),
         const Color(0xffd97706),
       ),
-      FarmZTone.danger => (
+      KaksekarTone.danger => (
         const Color(0xfffee2e2),
         const Color(0xff991b1b),
         const Color(0xffdc2626),
       ),
-      FarmZTone.neutral => (
+      KaksekarTone.neutral => (
         const Color(0xfff1f5f2),
         const Color(0xff47554d),
         const Color(0xff6b7c72),
@@ -473,8 +473,8 @@ class FarmZStatusLabel extends StatelessWidget {
   }
 }
 
-class FarmZEmptyState extends StatelessWidget {
-  const FarmZEmptyState({
+class KaksekarEmptyState extends StatelessWidget {
+  const KaksekarEmptyState({
     super.key,
     required this.icon,
     required this.title,
@@ -510,7 +510,7 @@ class FarmZEmptyState extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
-                color: FarmZCover.background,
+                color: KaksekarCover.background,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -532,45 +532,45 @@ class FarmZEmptyState extends StatelessWidget {
   }
 }
 
-class FarmZNoticeCard extends StatelessWidget {
-  const FarmZNoticeCard({
+class KaksekarNoticeCard extends StatelessWidget {
+  const KaksekarNoticeCard({
     super.key,
     required this.icon,
     this.title,
     required this.body,
-    this.tone = FarmZTone.warning,
+    this.tone = KaksekarTone.warning,
   });
 
   final IconData icon;
   final String? title;
   final String body;
-  final FarmZTone tone;
+  final KaksekarTone tone;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final (bg, border, accent) = switch (tone) {
-      FarmZTone.warning => (
+      KaksekarTone.warning => (
         const Color(0xfffef7e6),
         const Color(0xfff3dfa9),
         const Color(0xff92400e),
       ),
-      FarmZTone.danger => (
+      KaksekarTone.danger => (
         const Color(0xfffef2f2),
         const Color(0xfffecaca),
         const Color(0xff991b1b),
       ),
-      FarmZTone.info => (
+      KaksekarTone.info => (
         const Color(0xfff0f9ff),
         const Color(0xffbae6fd),
         const Color(0xff075985),
       ),
-      FarmZTone.success => (
+      KaksekarTone.success => (
         const Color(0xffedf8f0),
         const Color(0xffbbf0cc),
         const Color(0xff154734),
       ),
-      FarmZTone.neutral => (
+      KaksekarTone.neutral => (
         const Color(0xfff3f6f4),
         const Color(0xffe1e8e3),
         const Color(0xff4b5563),
@@ -617,7 +617,7 @@ class FarmZNoticeCard extends StatelessWidget {
   }
 }
 
-ThemeData farmZTheme({bool khmer = false}) {
+ThemeData kaksekarTheme({bool khmer = false}) {
   const accent = Color(0xff1e8a4c);
   const background = Color(0xfff5f8f4);
   const ink = Color(0xff1b2620);
@@ -628,7 +628,7 @@ ThemeData farmZTheme({bool khmer = false}) {
   final colors = ColorScheme.fromSeed(seedColor: accent).copyWith(
     primary: accent,
     primaryContainer: const Color(0xffe8f5ec),
-    onPrimaryContainer: FarmZCover.background,
+    onPrimaryContainer: KaksekarCover.background,
     secondary: muted,
     tertiary: const Color(0xfff4b942),
     onTertiary: const Color(0xff11382c),
@@ -653,28 +653,28 @@ ThemeData farmZTheme({bool khmer = false}) {
         letterSpacing: khmer ? 0 : -0.9,
       ),
       headlineLarge: TextStyle(
-        color: FarmZCover.background,
+        color: KaksekarCover.background,
         fontSize: 26,
         height: khmer ? 1.35 : 1.24,
         fontWeight: FontWeight.w700,
         letterSpacing: khmer ? 0 : -0.6,
       ),
       headlineSmall: TextStyle(
-        color: FarmZCover.background,
+        color: KaksekarCover.background,
         fontSize: 20,
         height: khmer ? 1.35 : 1.28,
         fontWeight: FontWeight.w700,
         letterSpacing: khmer ? 0 : -0.2,
       ),
       titleLarge: TextStyle(
-        color: FarmZCover.background,
+        color: KaksekarCover.background,
         fontSize: 16,
         height: khmer ? 1.42 : 1.35,
         fontWeight: FontWeight.w600,
         letterSpacing: 0,
       ),
       titleMedium: TextStyle(
-        color: FarmZCover.background,
+        color: KaksekarCover.background,
         fontSize: 15,
         height: khmer ? 1.42 : 1.35,
         fontWeight: FontWeight.w600,
@@ -730,7 +730,7 @@ ThemeData farmZTheme({bool khmer = false}) {
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
-        color: FarmZCover.background,
+        color: KaksekarCover.background,
         fontFamily: font,
         fontFamilyFallback: fallback,
         fontSize: 18,
@@ -759,7 +759,7 @@ ThemeData farmZTheme({bool khmer = false}) {
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: FarmZCover.background,
+      backgroundColor: KaksekarCover.background,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       contentTextStyle: TextStyle(
         color: Colors.white,
@@ -823,7 +823,7 @@ ThemeData farmZTheme({bool khmer = false}) {
         minimumSize: const Size(0, 50),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         backgroundColor: colors.surface,
-        foregroundColor: FarmZCover.background,
+        foregroundColor: KaksekarCover.background,
         side: const BorderSide(color: divider),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: TextStyle(
@@ -862,8 +862,8 @@ ThemeData farmZTheme({bool khmer = false}) {
   );
 }
 
-class FarmZAboutTile extends StatelessWidget {
-  const FarmZAboutTile({super.key});
+class KaksekarAboutTile extends StatelessWidget {
+  const KaksekarAboutTile({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -891,17 +891,17 @@ class FarmZAboutTile extends StatelessWidget {
       title: Text(context.tr('About Kaksekar')),
       onTap: () => showAboutDialog(
         context: context,
-        applicationName: FarmZBrand.name,
+        applicationName: KaksekarBrand.name,
         applicationIcon: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.asset('assets/farmz-mark.png', width: 48),
+          child: Image.asset('assets/kaksekar-mark.png', width: 48),
         ),
         children: [
-          const Text(FarmZBrand.khmerName),
+          const Text(KaksekarBrand.khmerName),
           const SizedBox(height: 4),
-          Text(context.tr(FarmZBrand.tagline)),
+          Text(context.tr(KaksekarBrand.tagline)),
           const SizedBox(height: 6),
-          Text(context.tr(FarmZBrand.description)),
+          Text(context.tr(KaksekarBrand.description)),
         ],
       ),
     );

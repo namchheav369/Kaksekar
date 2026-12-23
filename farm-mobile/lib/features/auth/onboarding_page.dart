@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/farm_language.dart';
 import '../../shared/widgets/entry_widgets.dart';
-import '../../shared/widgets/farmz_brand.dart';
+import '../../shared/widgets/kaksekar_brand.dart';
 
 enum OnboardingResult { explore, signIn }
 
@@ -117,7 +117,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         Text(
           context.tr(title),
           style: theme.textTheme.displayLarge?.copyWith(
-            color: FarmZCover.background,
+            color: KaksekarCover.background,
           ),
         ),
         const SizedBox(height: 8),

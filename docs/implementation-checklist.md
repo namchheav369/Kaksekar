@@ -1,6 +1,6 @@
-# FarmZ implementation checklist
+# Kaksekar implementation checklist
 
-- [x] FarmZ branding, original vector mark and web and native icon assets
+- [x] Kaksekar branding, original vector mark and web and native icon assets
 - [x] Flutter dependencies, formatting, analysis, 2 tests and web build
 - [x] React lint and production build
 - [x] Chrome visual smoke checks of both clients
@@ -55,7 +55,7 @@
 - [x] Flutter analysis and all 5 tests passed, including a mocked LIVE dashboard check that verifies the remaining data stays visible when listings fail.
 - [x] Backend Maven verify passed with 2 Spring/H2 integration tests. Admin lint and production build passed.
 
-## FarmZ Admin dashboard verification - 2026-12-10
+## Kaksekar Admin dashboard verification - 2026-12-10
 
 - [x] Shared DEMO and LIVE overview with marketplace totals, order status, work queues, recent orders, and admin shortcuts. Verified TEST amounts are grouped by currency.
 - [x] Chrome checked DEMO sign-in, navigation, issue resolution, and horizontal fit at 390 px. Mocked LIVE API responses verified independent source failures, refresh recovery, delivery counts, and USD/KHR totals.
@@ -118,7 +118,7 @@
 ## Backend configuration & CORS cleanup — 2026-12-10
 
 - [x] Removed embedded fallback database password from local `application.properties` (`POSTGRES_PASSWORD` must come from the environment).
-- [x] Removed base `sslrootcert` empty-string override from `application.yml`, added `../src/main/resources/application.properties` import fallback, capped `supabase` HikariCP pool size (`maximum-pool-size=5`, `minimum-idle=1`), made `flyway.schemas=farmz` explicit, and trimmed `FARMZ_ALLOWED_ORIGINS` entries in `SecurityConfig`.
+- [x] Removed base `sslrootcert` empty-string override from `application.yml`, added `../src/main/resources/application.properties` import fallback, capped `supabase` HikariCP pool size (`maximum-pool-size=5`, `minimum-idle=1`), made `flyway.schemas=farmz` explicit, and trimmed `KAKSEKAR_ALLOWED_ORIGINS` entries in `SecurityConfig`.
 - [x] `mvn -o test` (with `-javaagent` for ByteBuddy in the sandbox) passed 2/2 tests in `FarmBackendApplicationTests` under H2 `test` profile.
 - [x] Verified `supabase` and `dev` profile startup config resolution (`JWT_SECRET` and `POSTGRES_PASSWORD` via environment) up to PostgreSQL connection (network/local Postgres not reachable in sandbox).
 
@@ -283,3 +283,9 @@
 
 - [x] Maven verify passed 5 H2 tests. Admin lint and build passed. Flutter test --no-pub passed 26 tests.
 - [ ] Flutter analyze --no-pub exited 1 with 43 findings. Native desktop and iOS builds were not run.
+
+## Repository-wide Kaksekar rename (2026-12-23)
+
+- [x] Updated the root README, documentation, brand assets, Flutter identifiers, admin package and DEMO references.
+- [x] Flutter test passed 26 tests. Flutter web build passed with --no-pub --no-wasm-dry-run. Admin lint and build passed. Maven verify passed 5 H2 tests.
+- [ ] Flutter analysis still exits 1 with 43 informational findings. Historical screenshot contents were not refreshed.

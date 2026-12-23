@@ -1,6 +1,6 @@
-# FarmZ
+# Kaksekar
 
-**ហ្វាមហ្ស៊ី · From Farm to Market.**
+**កសិករ · From Farm to Market.**
 
 Agricultural Marketplace & Digital Payment Platform.
 
@@ -21,7 +21,7 @@ The Spring Boot API connected to the configured Supabase PostgreSQL database and
 - `design/` — ERD and design tokens
 - `docs/` — setup, API, testing, integration and handover documentation
 
-## Run FarmZ Mobile
+## Run Kaksekar Mobile
 
 ```powershell
 cd D:\a\Farm\farm-mobile
@@ -29,7 +29,7 @@ flutter pub get
 flutter run -d chrome --web-hostname=localhost --web-port=8081
 ```
 
-The app opens at LIVE sign-in and uses FarmZ API on port 8080. Start the API with the database configuration below. To use a different API host, pass `--dart-define=MOBILE_API_BASE_URL=https://your-api-host/api/v1`. The optional offline demo requires `--dart-define=MOBILE_APP_MODE=DEMO`.
+The app opens at LIVE sign-in and uses Kaksekar API on port 8080. Start the API with the database configuration below. To use a different API host, pass `--dart-define=MOBILE_API_BASE_URL=https://your-api-host/api/v1`. The optional offline demo requires `--dart-define=MOBILE_APP_MODE=DEMO`.
 
 ## Run the admin demo
 
@@ -39,9 +39,9 @@ npm install
 npm run dev
 ```
 
-The admin app supports explicit DEMO MODE login with `admin@farmz.test` / `demo-admin` and LIVE API login using `VITE_API_BASE_URL`. LIVE mode never falls back to demo data.
+The admin app supports explicit DEMO MODE login with `admin@kaksekar.test` / `demo-admin` and LIVE API login using `VITE_API_BASE_URL`. LIVE mode never falls back to demo data.
 
-## Run FarmZ API
+## Run Kaksekar API
 
 ```powershell
 cd D:\a\Farm\farm-backend
@@ -49,9 +49,9 @@ mvn clean compile test
 mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
-Configure an owner-managed PostgreSQL database using the [FarmZ database setup](docs/DATABASE_SETUP.md). Use Java 21 and installed Maven. The Windows wrapper currently fails at the JAR launcher.
+Configure an owner-managed PostgreSQL database using the [Kaksekar database setup](docs/DATABASE_SETUP.md). Use Java 21 and installed Maven. The Windows wrapper currently fails at the JAR launcher.
 
-For FarmZ Admin LIVE, run from `farm-admin` and select LIVE API at sign-in:
+For Kaksekar Admin LIVE, run from `farm-admin` and select LIVE API at sign-in:
 
 ```powershell
 $env:VITE_API_BASE_URL = 'http://localhost:8080/api/v1'

@@ -58,8 +58,8 @@ class GuestAndRoleAccessTests {
 
     @Test
     void guestCanBrowsePublicMarketplaceWithoutExposingPrivateData() throws Exception {
-        String farmerEmail = "public-grower@farmz.test";
-        String buyerEmail = "private-buyer@farmz.test";
+        String farmerEmail = "public-grower@kaksekar.test";
+        String buyerEmail = "private-buyer@kaksekar.test";
         String password = "test-password-123";
 
         auth.register(
@@ -197,11 +197,11 @@ class GuestAndRoleAccessTests {
     @Test
     void buyerFarmerAndAdminAuthorizationAndOwnershipAreEnforced() throws Exception {
         String password = "test-password-123";
-        String farmer1Email = "farmer1-rbac@farmz.test";
-        String farmer2Email = "farmer2-rbac@farmz.test";
-        String buyer1Email = "buyer1-rbac@farmz.test";
-        String buyer2Email = "buyer2-rbac@farmz.test";
-        String adminEmail = "admin-rbac@farmz.test";
+        String farmer1Email = "farmer1-rbac@kaksekar.test";
+        String farmer2Email = "farmer2-rbac@kaksekar.test";
+        String buyer1Email = "buyer1-rbac@kaksekar.test";
+        String buyer2Email = "buyer2-rbac@kaksekar.test";
+        String adminEmail = "admin-rbac@kaksekar.test";
 
         var farmer1Token =
                 auth.register(
@@ -250,7 +250,7 @@ class GuestAndRoleAccessTests {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(
                                         """
-                                        {"email":"rogue-admin@farmz.test","password":"test-password-123","role":"ADMIN","fullName":"Rogue Admin"}
+                                        {"email":"rogue-admin@kaksekar.test","password":"test-password-123","role":"ADMIN","fullName":"Rogue Admin"}
                                         """))
                 .andExpect(status().isForbidden());
 

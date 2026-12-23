@@ -91,7 +91,7 @@ void main() {
   testWidgets(
     'Welcome offers Explore Kaksekar and enters public LIVE Guest Mode with public farmer profile',
     (tester) async {
-      FlutterSecureStorage.setMockInitialValues({'farmz.language': 'en'});
+      FlutterSecureStorage.setMockInitialValues({'kaksekar.language': 'en'});
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -102,7 +102,7 @@ void main() {
       client.dio.httpClientAdapter = adapter;
       addTearDown(() => client.dio.close(force: true));
 
-      await tester.pumpWidget(FarmZApp(config: liveConfig, apiClient: client));
+      await tester.pumpWidget(KaksekarApp(config: liveConfig, apiClient: client));
       await tester.pumpAndSettle();
 
       // Splash -> Welcome screen has Explore Kaksekar
@@ -142,8 +142,8 @@ void main() {
     'Guest order request shows auth sheet, preserves quantity for BUYER, and logout returns to public marketplace',
     (tester) async {
       FlutterSecureStorage.setMockInitialValues({
-        'farmz.language': 'en',
-        'farmz.onboardingComplete': 'true',
+        'kaksekar.language': 'en',
+        'kaksekar.onboardingComplete': 'true',
       });
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -155,7 +155,7 @@ void main() {
       client.dio.httpClientAdapter = adapter;
       addTearDown(() => client.dio.close(force: true));
 
-      await tester.pumpWidget(FarmZApp(config: liveConfig, apiClient: client));
+      await tester.pumpWidget(KaksekarApp(config: liveConfig, apiClient: client));
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Fresh tomatoes'));
@@ -237,8 +237,8 @@ void main() {
     'Guest signing in as FARMER from buyer order request is routed to Farmer workspace with role notice',
     (tester) async {
       FlutterSecureStorage.setMockInitialValues({
-        'farmz.language': 'en',
-        'farmz.onboardingComplete': 'true',
+        'kaksekar.language': 'en',
+        'kaksekar.onboardingComplete': 'true',
       });
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -250,7 +250,7 @@ void main() {
       client.dio.httpClientAdapter = adapter;
       addTearDown(() => client.dio.close(force: true));
 
-      await tester.pumpWidget(FarmZApp(config: liveConfig, apiClient: client));
+      await tester.pumpWidget(KaksekarApp(config: liveConfig, apiClient: client));
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Fresh tomatoes'));
@@ -286,8 +286,8 @@ void main() {
     'Guest Orders tab sign-in preserves Orders destination for BUYER',
     (tester) async {
       FlutterSecureStorage.setMockInitialValues({
-        'farmz.language': 'en',
-        'farmz.onboardingComplete': 'true',
+        'kaksekar.language': 'en',
+        'kaksekar.onboardingComplete': 'true',
       });
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -299,7 +299,7 @@ void main() {
       client.dio.httpClientAdapter = adapter;
       addTearDown(() => client.dio.close(force: true));
 
-      await tester.pumpWidget(FarmZApp(config: liveConfig, apiClient: client));
+      await tester.pumpWidget(KaksekarApp(config: liveConfig, apiClient: client));
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -333,8 +333,8 @@ void main() {
     'Guest Orders and Sell destinations preserve intended tabs after sign-in',
     (tester) async {
       FlutterSecureStorage.setMockInitialValues({
-        'farmz.language': 'en',
-        'farmz.onboardingComplete': 'true',
+        'kaksekar.language': 'en',
+        'kaksekar.onboardingComplete': 'true',
       });
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -346,7 +346,7 @@ void main() {
       client.dio.httpClientAdapter = adapter;
       addTearDown(() => client.dio.close(force: true));
 
-      await tester.pumpWidget(FarmZApp(config: liveConfig, apiClient: client));
+      await tester.pumpWidget(KaksekarApp(config: liveConfig, apiClient: client));
       await tester.pumpAndSettle();
 
       // Open Guest Profile -> tap Sell your harvest -> sign in as FARMER -> lands on Listings tab
